@@ -27,8 +27,8 @@ npm run dev
 | --- | --- | --- |
 | `DATABASE_URL` | Sí | Connection string Postgres de Supabase (pooler/session). |
 | `NEXT_PUBLIC_SUPABASE_URL` | Sí | URL del proyecto Supabase (Auth). |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sí | Anon key pública de Supabase. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Sí (admin) | Chequeo de rol en middleware y script de admin. Solo server-side. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Publishable key (`sb_publishable_...`, reemplaza a la anon key legacy; también se acepta `NEXT_PUBLIC_SUPABASE_ANON_KEY` como fallback). |
+| `SUPABASE_SECRET_KEY` | Sí (admin) | Secret key (`sb_secret_...`, reemplaza a `service_role`; fallback `SUPABASE_SERVICE_ROLE_KEY`). Solo server-side: proxy, auth admin y script `db:make-admin`. |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | Sí | Número de la tienda solo dígitos, con país (ej: `5493765402968`). |
 | `NEXT_PUBLIC_SITE_URL` | Opcional (producción) | URL pública del sitio para `metadataBase`, Open Graph, canonical y links de compartir (default `http://localhost:3000`). |
 | `CLOUDINARY_CLOUD_NAME` | Opcional | Subida firmada de imágenes desde admin. |

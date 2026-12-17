@@ -30,7 +30,7 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
     setError(null);
 
     if (!isSupabaseConfigured()) {
-      setError('Supabase no está configurado. Cargá NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.');
+      setError('Supabase no está configurado. Cargá NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY en .env.');
       return;
     }
 

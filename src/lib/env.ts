@@ -3,7 +3,9 @@ import { z } from 'zod';
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().url().or(z.string().min(1)),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   NEXT_PUBLIC_WHATSAPP_PHONE: z.string().optional(),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
