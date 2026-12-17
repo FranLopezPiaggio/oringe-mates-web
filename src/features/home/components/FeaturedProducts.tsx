@@ -1,128 +1,121 @@
 'use client';
 
 import { useState } from 'react';
-import ProductCard, { Product } from '../../catalog/components/ProductCard';
+import ProductCard, { Product } from '@/features/catalog/components/ProductCard';
+import Link from 'next/link';
 
 type FilterType = 'all' | 'new' | 'trending';
 
-const PRODUCTS: Product[] = [
-  {
-    id: '1',
-    badge: 'Artesanal',
-    category: 'Cerámica',
-    title: 'Florero Cerámica Ocre',
-    description: 'Gres tostado, esmalte mate al agua',
-    price: '$34.500',
-    imageSrc:
-      '/mate.jpg',
-    imageAlt: 'Handmade ochre ceramic vase with a textured matte glaze',
-    isTrending: true,
-  },
-  {
-    id: '2',
-    badge: 'Lino Puro',
-    category: 'Textiles',
-    title: 'Manta de Lino Lavado',
-    description: '100% lino europeo prelavado a la piedra',
-    price: '$58.000',
-    imageSrc:
-      '/mate.jpg',
-    imageAlt: 'Folded natural washed linen throw blanket resting gracefully',
-    isTrending: true,
-  },
-  {
-    id: '3',
-    badge: 'Botánica',
-    category: 'Aromaterapia',
-    title: 'Vela Botánica Vetiver & Cedro',
-    description: 'Cera de soja virgen, mecha de algodón',
-    price: '$19.200',
-    imageSrc:
-      '/mate.jpg',
-    imageAlt: 'Hand-poured soy wax botanical candle in dark amber glass',
-    isTrending: true,
-  },
-  {
-    id: '4',
-    badge: 'Set de Taller',
-    category: 'Vajilla',
-    title: 'Set Vajilla Arcilla Natural (4 piezas)',
-    description: '2 platos llanos y 2 cuencos profundos',
-    price: '$72.000',
-    imageSrc:
-      '/mate.jpg',
-    imageAlt: 'Curated set of four handcrafted raw clay tableware plates and bowls',
-    isTrending: true,
-  },
-];
-
 const FILTER_TABS: { id: FilterType; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'new', label: 'Novedades' },
-  { id: 'trending', label: 'Más Vendidos' },
+  { id: 'all', label: 'TODOS' },
+  { id: 'new', label: 'NOVEDADES' },
+  { id: 'trending', label: 'MÁS VENDIDOS' },
 ];
 
-export default function FeaturedProducts() {
+const FEATURED_MATE_PRODUCTS: Product[] = [
+  {
+    id: 'feat-imperial-cuero',
+    badge: 'Más vendido',
+    category: 'Mates',
+    title: 'Mate Imperial Cuero',
+    description: 'Calabaza forrada en cuero con virola de alpaca.',
+    price: '$35.000',
+    numericPrice: 35000,
+    imageSrc: '/mate.jpg',
+    imageAlt: 'Mate imperial de cuero con virola labrada',
+    isTrending: true,
+  },
+  {
+    id: 'feat-torpedo-negro',
+    badge: 'Novedad',
+    category: 'Mates',
+    title: 'Mate Torpedo Negro',
+    description: 'Madera torneada con acabado mate profundo.',
+    price: '$38.000',
+    numericPrice: 38000,
+    imageSrc: '/mate-campo.jpg',
+    imageAlt: 'Mate torpedo negro de madera',
+    isNew: true,
+  },
+  {
+    id: 'feat-pico-loro',
+    badge: '',
+    category: 'Bombillas',
+    title: 'Bombilla Pico de Loro',
+    description: 'Alpaca con filtro desmontable tipo cuchara.',
+    price: '$18.000',
+    numericPrice: 18000,
+    imageSrc: '/mate-campo1.jpg',
+    imageAlt: 'Bombilla pico de loro de alpaca',
+  },
+  {
+    id: 'feat-termo-1l',
+    badge: '',
+    category: 'Termos',
+    title: 'Termo Clásico 1L',
+    description: 'Acero térmico con tapón cebador de precisión.',
+    price: '$72.000',
+    numericPrice: 72000,
+    imageSrc: '/mate-montana.jpg',
+    imageAlt: 'Termo clásico de un litro con manija',
+  },
+  {
+    id: 'feat-set-completo',
+    badge: 'Novedad',
+    category: 'Combos',
+    title: 'Set Matero Completo',
+    description: 'Mate, bombilla, termo y matera en un solo set.',
+    price: '$110.000',
+    numericPrice: 110000,
+    imageSrc: '/mate.jpg',
+    imageAlt: 'Set matero completo con mate y accesorios',
+    isNew: true,
+  },
+];
+
+export default function FeaturedProducts({ products = FEATURED_MATE_PRODUCTS }: { products?: Product[] }) {
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
 
-  // Filtrado de la lista en memoria según la pestaña activa
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     if (activeFilter === 'new') return product.isNew;
     if (activeFilter === 'trending') return product.isTrending;
     return true;
   });
 
   return (
-    <section
-      id="productos"
-      className="w-full py-space-2xl md:py-space-3xl max-w-[1380px] mx-auto px-margin md:px-margin-desktop"
-    >
-      {/* Encabezado de Sección */}
-      <div className="text-center max-w-2xl mx-auto mb-space-xl">
-        <span className="font-label-uppercase text-secondary tracking-[0.2em] uppercase block mb-2">
-          Piezas Seleccionadas
-        </span>
-        <h2 className="font-headline-lg-mobile md:font-headline-lg text-[28px] md:text-[40px] text-primary mb-3">
-          Objetos atemporales creados a fuego lento
-        </h2>
-        <p className="font-body-md text-on-surface-variant">
-          Cada elemento guarda la impronta irrepetible del torno, el telar y los extractos botánicos de estación.
-        </p>
-
-        {/* Botones de Filtro / Tabs */}
-        <div className="flex items-center justify-center gap-2 mt-6">
-          {FILTER_TABS.map((tab) => {
-            const isActive = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveFilter(tab.id)}
-                className={`px-4 py-2 font-label-uppercase text-xs tracking-wider uppercase transition-all duration-200 cursor-pointer border ${
-                  isActive
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-transparent text-on-surface-variant border-outline-variant hover:border-outline hover:text-primary'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+    <section id="productos" className="w-full bg-bg-warm">
+      <div className="max-w-[1380px] mx-auto px-4 md:px-16 py-16 md:py-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <h2 className="font-serif text-[28px] md:text-[40px] leading-tight text-brand-brown max-w-xl">Piezas que acompañan tus mejores momentos</h2>
+          <div className="flex items-center gap-6">
+            {FILTER_TABS.map((tab) => {
+              const isActive = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveFilter(tab.id)}
+                  className={`pb-1 font-sans text-xs font-semibold uppercase tracking-widest transition-colors cursor-pointer border-b-2 ${isActive ? 'text-brand-brown border-brand-brown' : 'text-brand-brown/50 border-transparent hover:text-brand-brown'}`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-
-      {/* Grid 4 Columnas */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-
-      {/* Estado vacío cuando ningún producto cumple el filtro */}
-      {filteredProducts.length === 0 && (
-        <div className="text-center py-12 text-on-surface-variant font-body-md">
-          No hay productos disponibles en esta categoría por el momento.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
-      )}
+        <div className="flex justify-center mt-10">
+          <Link href="/catalogo" className="px-8 py-3 border border-brand-brown text-brand-brown font-sans text-xs font-semibold uppercase tracking-widest hover:bg-brand-brown hover:text-cream transition-colors">
+            Ver todo
+          </Link>
+        </div>
+        {filteredProducts.length === 0 && (
+          <div className="text-center py-12 text-brand-brown/60 font-sans text-[15px]">No hay productos disponibles en esta categoría por el momento.</div>
+        )}
+      </div>
     </section>
   );
 }

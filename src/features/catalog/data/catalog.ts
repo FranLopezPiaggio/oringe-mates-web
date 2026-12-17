@@ -1,5 +1,5 @@
 // src/data/catalog.ts
-import { Product } from '@/components/catalog/ProductCard';
+import { Product } from '@/features/catalog/components/ProductCard';
 
 export interface CatalogProduct extends Product {
   numericPrice: number;

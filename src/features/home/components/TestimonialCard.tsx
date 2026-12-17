@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+
 export interface Testimonial {
   id: string;
   rating: number;
@@ -12,7 +14,7 @@ interface TestimonialCardProps {
 
 export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
   return (
-    <div className="p-8 bg-surface border border-outline-variant flex flex-col justify-between space-y-6">
+    <div className="p-8 bg-surface-card border border-border-warm flex flex-col justify-between space-y-6">
       {/* Calificación por estrellas */}
       <div className="flex items-center gap-1 text-on-tertiary-container">
         {Array.from({ length: testimonial.rating }).map((_, index) => (
@@ -21,7 +23,7 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
             className="material-symbols-outlined text-base"
             style={{ fontVariationSettings: "'FILL' 1" }}
           >
-            star
+            <Star/>
           </span>
         ))}
       </div>
@@ -32,7 +34,7 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
       </p>
 
       {/* Autor y Ubicación */}
-      <div className="pt-4 border-t border-outline-variant/60">
+      <div className="pt-4 border-t border-border-warm">
         <p className="font-label-uppercase text-body-sm font-semibold text-primary">
           {testimonial.author}
         </p>

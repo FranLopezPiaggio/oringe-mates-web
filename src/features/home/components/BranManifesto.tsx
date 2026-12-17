@@ -1,3 +1,4 @@
+import { Leaf } from 'lucide-react';
 import Image from 'next/image';
 
 export default function BrandManifesto() {
@@ -24,7 +25,7 @@ export default function BrandManifesto() {
               Filosofía de Origen
             </p>
             <p className="font-title-editorial text-body-sm text-on-surface italic">
-              &quot;Cada pieza requiere tres semanas entre secado lento y horneado a leña.&quot;
+              &quot;Cada piezas es hecha con cuidado y esmero.&quot;
             </p>
           </div>
         </div>
@@ -32,7 +33,7 @@ export default function BrandManifesto() {
         {/* Columna Derecha: Cita destacada e Historia */}
         <div className="lg:col-span-6 mt-10 lg:mt-0 lg:pl-6 space-y-6">
           <span className="font-label-uppercase text-label-uppercase text-secondary tracking-[0.2em] uppercase block">
-            Manifiesto Atelier
+            Manifiesto Origen Mates
           </span>
 
           <blockquote className="font-title-editorial text-headline-sm md:text-headline-md text-primary leading-snug italic">
@@ -41,25 +42,23 @@ export default function BrandManifesto() {
 
           <div className="space-y-4 font-body-md text-on-surface-variant leading-relaxed">
             <p>
-              Morelia nació en 2018 entre las sierras y el rumor del taller. Comenzamos como un refugio botánico y alfarero para rescatar técnicas ancestrales de cocción lenta y extracción vegetal libre de aditivos sintéticos.
+              Origen Mates nació en 2018 entre la tierra colorada, el monte y el rumor del taller. Comenzamos como un espacio de oficio para rescatar las técnicas tradicionales de selección de maderas nativas, calabazas cuidadas y el trabajo artesanal del cuero y el metal.
             </p>
             <p>
-              Diseñamos objetos utilitarios que celebran la imperfección orgánica: la línea asimétrica del gres, la caricia áspera del lino lavado y aromas botánicos destilados de plantas autóctonas.
+              Diseñamos objetos utilitarios que celebran la imperfección orgánica: la textura viva de la madera, la forma única de cada calabaza y el peso justo de una bombilla bien hecha. Cada pieza busca ser un puente entre la naturaleza del Litoral y tus momentos de tranquilidad cotidiana.
             </p>
           </div>
 
           <div className="pt-4 border-t border-outline-variant flex items-center justify-between">
             <div>
               <p className="font-title-editorial text-body-lg text-primary">
-                Clara &amp; Mateo Morel
+                Nahuel
               </p>
               <p className="font-label-uppercase text-[10px] text-outline uppercase tracking-wider">
-                Fundadores &amp; Maestros Artesanos
+                Fundador Origen Mates
               </p>
             </div>
-            <span className="material-symbols-outlined text-secondary text-3xl">
-              spa
-            </span>
+            <Leaf/>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { ShoppingBag } from 'lucide-react';
 import { useCartStore } from '@/features/cart/store/useCartStore';
 
 export interface Product {
@@ -15,6 +16,7 @@ export interface Product {
   isNew?: boolean;
   isTrending?: boolean;
   numericPrice?: number;
+  originalPrice?: string;
 }
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -36,15 +38,17 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex flex-col bg-surface border border-outline-variant transition-all duration-200 hover:border-outline">
-      <div className="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+    <article className="group flex flex-col bg-surface-card border border-border-warm transition-all duration-200 hover:border-brand-olive/40">
+      <div className="relative w-full aspect-[3/4] overflow-hidden bg-surface-card">
         <Image alt={product.imageAlt} className="object-cover transition-transform duration-500 group-hover:scale-105" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" src={product.imageSrc}/>
-        <span className="absolute top-3 left-3 bg-surface text-primary border border-outline-variant px-2 py-0.5 font-label-uppercase text-[10px] uppercase tracking-wider z-10">
-          {product.badge}
-        </span>
+        {(product.isTrending || product.isNew || product.badge.startsWith('-')) && (
+          <span className="absolute top-3 left-3 bg-brand-olive text-white px-2 py-0.5 font-sans text-[10px] uppercase tracking-wider z-10">
+            {product.isTrending ? 'Más vendido' : product.isNew ? 'Novedad' : product.badge}
+          </span>
+        )}
       </div>
 
-      <div className="p-5 flex flex-col flex-grow justify-between border-t border-outline-variant">
+      <div className="p-5 flex flex-col flex-grow justify-between border-t border-border-warm bg-bg-warm">
         <div>
           <p className="font-label-uppercase text-on-surface-variant uppercase mb-1">
             {product.category}
@@ -55,15 +59,19 @@ export default function ProductCard({ product }: { product: Product }) {
           <p className="font-body-sm text-outline mb-3">{product.description}</p>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-outline-variant/60">
-          <span className="font-body-md font-semibold text-primary">
+        <div className="flex items-center justify-between gap-2 p-4 border-t border-border-warm/60">
+          <span className="font-body-md font-semibold text-brand-brown">
             {product.price}
+            {product.originalPrice && (
+              <span className="ml-2 font-sans text-[13px] font-normal text-brand-brown/50 line-through">{product.originalPrice}</span>
+            )}
           </span>
           <button
             onClick={handleAddToCart}
-            className="px-3 py-1.5 border border-primary text-primary font-label-uppercase text-[10px] tracking-wider uppercase hover:bg-primary hover:text-on-primary transition-colors duration-150 cursor-pointer"
+            aria-label={`Agregar ${product.title} al carrito`}
+            className="w-10 h-10 shrink-0 rounded-full bg-brand-brown text-cream flex items-center justify-center hover:bg-brand-olive transition-colors duration-150 cursor-pointer"
           >
-            Añadir
+            <ShoppingBag className="w-4 h-4" />
           </button>
         </div>
       </div>

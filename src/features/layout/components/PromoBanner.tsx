@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 export default function PromoBanner() {
   return (
-    <section className="w-full bg-primary-container text-on-primary py-space-xl border-y border-outline">
-      <div className="max-w-[1380px] mx-auto px-margin md:px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+    <section className="w-full h-[20vh] bg-primary-container mx-auto text-on-primary py-space-xl border-y border-outline">
+      <div className="max-w-[100vw] md:px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left mt-5">
         <div className="space-y-1">
           <span className="font-label-uppercase text-label-uppercase text-primary-fixed tracking-[0.2em] uppercase block">
             Temporada Otoño / Invierno

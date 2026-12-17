@@ -56,6 +56,13 @@
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
 
+  --color-bg-warm: #FAF7F2;
+  --color-surface-card: #F3ECE2;
+  --color-brand-brown: #241C18;
+  --color-brand-olive: #2F382E;
+  --color-border-warm: #E7E0D6;
+  --color-cream: #FAF7F2;
+
   /* Fuentes dinámicas */
   --font-serif: var(--font-playfair), serif;
   --font-sans: var(--font-jakarta), sans-serif;
@@ -65,6 +72,13 @@
 ::selection {
   background-color: #d3e5c7;
   color: #182519;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+  }
 }
 
 /* Utilidades personalizadas (SOLO nombres alfanuméricos con guiones) */

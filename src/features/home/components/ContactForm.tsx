@@ -27,7 +27,7 @@ export default function ContactForm() {
       <div className="flex items-center justify-center gap-3">
         <MailIcon className="shrink-0 mt-2" />
         <h2 className="font-headline-lg-mobile md:font-headline-lg text-primary">
-          Únete a nuestra ronda
+          Únite a nuestra ronda
         </h2>
       </div>
 

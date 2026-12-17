@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useCartStore } from '../store/useCartStore';
-import { buildWhatsAppOrderUrl } from '@/lib/messaging/formatOrder';
+import { buildWhatsAppOrderUrl, calculateTotals, DeliveryType, PaymentMethod } from '@/lib/whatsapp';
+import { createOrder } from '@/features/checkout/actions/createOrder';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
+
+const STORE_PHONE = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '5493765402968';
 
 export default function CartDrawer() {
   const {
@@ -13,38 +17,67 @@ export default function CartDrawer() {
     closeCart,
     updateQuantity,
     removeItem,
+    clearCart,
     getSubtotal,
     getTotalCount,
   } = useCartStore();
 
+  const router = useRouter();
   const [formData, setFormData] = useState({
     nombre: '',
     telefono: '',
     email: '',
     direccion: '',
+    paymentMethod: 'transferencia' as PaymentMethod,
+    deliveryType: 'envio_domicilio' as DeliveryType,
+    couponCode: '',
+    payWith: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const subtotal = getSubtotal();
   const totalCount = getTotalCount();
+  const preview = calculateTotals(subtotal, {
+    couponCode: formData.couponCode || null,
+    paymentMethod: formData.paymentMethod,
+    deliveryType: formData.deliveryType,
+  });
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (items.length === 0 || isSubmitting) return;
 
     setIsSubmitting(true);
+    setFormError(null);
 
-    const waUrl = buildWhatsAppOrderUrl({
-      customer: formData,
-      items,
-      subtotal,
-    });
+    try {
+      const order = await createOrder({
+        customerName: formData.nombre,
+        customerPhone: formData.telefono,
+        paymentMethod: formData.paymentMethod,
+        couponCode: formData.couponCode || null,
+        payWithAmount: formData.payWith ? Number(formData.payWith) : null,
+        deliveryType: formData.deliveryType,
+        deliveryAddress: formData.direccion,
+        items: items.map((item) => ({
+          productId: item.id,
+          title: item.title,
+          quantity: item.quantity,
+          unitPrice: item.numericPrice,
+        })),
+      });
 
-    window.open(waUrl, '_blank');
-    setIsSubmitting(false);
-    closeCart();
+      window.open(buildWhatsAppOrderUrl(order, STORE_PHONE), '_blank');
+      clearCart();
+      closeCart();
+      router.push(`/checkout/success?order=${order.orderNumber}`);
+    } catch {
+      setFormError('No pudimos crear tu pedido. Revisá los datos e intentá de nuevo.');
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -142,13 +175,31 @@ export default function CartDrawer() {
 
           {items.length > 0 && (
             <div className="border-t border-outline-variant bg-surface-container-low p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-label-uppercase text-xs uppercase tracking-wider text-on-surface-variant">
-                  Subtotal estimado
-                </span>
-                <span className="font-headline-sm text-primary font-semibold text-xl">
-                  ${subtotal.toLocaleString('es-AR')}
-                </span>
+              <div className="space-y-1 font-body-sm text-[13px]">
+                <div className="flex items-center justify-between text-on-surface-variant">
+                  <span>Subtotal</span>
+                  <span>${subtotal.toLocaleString('es-AR')}</span>
+                </div>
+                {preview.couponDiscount > 0 && (
+                  <div className="flex items-center justify-between text-on-surface-variant">
+                    <span>Descuento cupón</span>
+                    <span>-${preview.couponDiscount.toLocaleString('es-AR')}</span>
+                  </div>
+                )}
+                {preview.paymentDiscount > 0 && (
+                  <div className="flex items-center justify-between text-on-surface-variant">
+                    <span>Descuento medio pago</span>
+                    <span>-${preview.paymentDiscount.toLocaleString('es-AR')}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-on-surface-variant">
+                  <span>Envío</span>
+                  <span>{preview.shippingCost > 0 ? `$${preview.shippingCost.toLocaleString('es-AR')}` : 'Gratis'}</span>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="font-label-uppercase text-xs uppercase tracking-wider text-on-surface-variant">Total</span>
+                  <span className="font-headline-sm text-primary font-semibold text-xl">${preview.total.toLocaleString('es-AR')}</span>
+                </div>
               </div>
 
               <div className="p-3 bg-surface border border-outline-variant/80 text-center">
@@ -193,11 +244,63 @@ export default function CartDrawer() {
                   />
                 </div>
 
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    aria-label="Forma de pago"
+                    value={formData.paymentMethod}
+                    onChange={(e) => {
+                      const next = e.target.value as PaymentMethod;
+                      setFormData({ ...formData, paymentMethod: next, payWith: next === 'efectivo' ? formData.payWith : '' });
+                    }}
+                    className="w-full px-3 py-2 bg-surface border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                  >
+                    <option value="transferencia">Transferencia</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="mercadopago">Mercado Pago</option>
+                    <option value="tarjeta">Tarjeta</option>
+                  </select>
+                  <select
+                    aria-label="Tipo de entrega"
+                    value={formData.deliveryType}
+                    onChange={(e) =>
+                      setFormData({ ...formData, deliveryType: e.target.value as DeliveryType })
+                    }
+                    className="w-full px-3 py-2 bg-surface border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                  >
+                    <option value="envio_domicilio">Envío a domicilio</option>
+                    <option value="retiro_local">Retiro en local</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Cupón (opcional)"
+                    value={formData.couponCode}
+                    onChange={(e) =>
+                      setFormData({ ...formData, couponCode: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-surface border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                  />
+                  {formData.paymentMethod === 'efectivo' && (
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="¿Con cuánto paga?"
+                      value={formData.payWith}
+                      onChange={(e) =>
+                        setFormData({ ...formData, payWith: e.target.value })
+                      }
+                      className="w-full px-3 py-2 bg-surface border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                    />
+                  )}
+                </div>
+
                 <div>
                   <input
                     type="text"
-                    required
-                    placeholder="Dirección, Altura y Localidad *"
+                    required={formData.deliveryType === 'envio_domicilio'}
+                    placeholder={formData.deliveryType === 'envio_domicilio' ? 'Dirección, Altura y Localidad *' : 'Retiro en local'}
                     value={formData.direccion}
                     onChange={(e) =>
                       setFormData({ ...formData, direccion: e.target.value })
@@ -206,12 +309,20 @@ export default function CartDrawer() {
                   />
                 </div>
 
+                {formError && (
+                  <p className="font-body-sm text-xs text-error">{formError}</p>
+                )}
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 bg-primary text-on-primary font-label-uppercase text-xs tracking-widest uppercase hover:bg-secondary transition-colors duration-200 cursor-pointer disabled:opacity-50 mt-2"
+                  aria-busy={isSubmitting}
+                  className="w-full py-3.5 bg-primary text-on-primary font-label-uppercase text-xs tracking-widest uppercase hover:bg-secondary transition-colors duration-200 cursor-pointer disabled:opacity-50 mt-2 inline-flex items-center justify-center gap-2"
                 >
-                  {isSubmitting ? 'Preparando orden...' : 'Enviar Pedido por WhatsApp'}
+                  {isSubmitting && (
+                    <span aria-hidden="true" className="w-4 h-4 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin" />
+                  )}
+                  {isSubmitting ? 'Procesando pedido...' : 'Finalizar pedido por WhatsApp'}
                 </button>
               </form>
             </div>

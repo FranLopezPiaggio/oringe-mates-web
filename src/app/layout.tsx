@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/features/layout/components/Navbar';
+import AnnouncementBar from '@/features/layout/components/AnnouncementBar';
 import Footer from '@/features/layout/components/Footer';
 import CartDrawer from '@/features/cart/components/CartDrawer';
 import WhatsAppFloatingButton from '@/features/layout/components/WhatsAppFloatingButton';
@@ -30,7 +31,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`scroll-smooth ${playfair.variable} ${jakarta.variable}`}>
-      <body className="bg-background text-on-background font-sans antialiased">
+      <body className="bg-bg-warm text-brand-brown font-sans antialiased">
+          <AnnouncementBar />
           <Navbar/>
           {children}
           <Footer/>

@@ -3,15 +3,15 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-surface-container-low border-t border-outline-variant" id="footer">
+    <footer className="w-full bg-brand-brown text-cream border-t border-brand-brown" id="footer">
       <div className="max-w-[1380px] mx-auto px-margin md:px-margin-desktop py-space-2xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-desktop">
           {/* Columna 1: Logo & Redes */}
           <div className="space-y-4">
-            <span className="font-title-editorial text-headline-sm uppercase text-primary block">
+            <span className="font-serif text-xl uppercase text-cream block">
               ORIGEN MATES
             </span>
-            <p className="font-body-sm text-on-surface-variant leading-relaxed">
+            <p className="font-sans text-[13px] text-cream/70 leading-relaxed">
               Mates y accesorios, tradicion en el dia a dia.
             </p>
             <div className="flex items-center gap-4 pt-2 text-on-surface-variant">

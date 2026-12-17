@@ -51,15 +51,15 @@ export default function CatalogView() {
   };
 
   return (
-    <div className="w-full max-w-[1380px] mx-auto px-margin md:px-margin-desktop py-space-xl">
+    <div className="w-full max-w-[1380px] mx-auto px-margin md:px-margin-desktop py-space-xl mb-20">
       {/* Encabezado del catálogo */}
       <div className="border-b border-outline-variant pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="font-label-uppercase text-secondary tracking-[0.2em] uppercase block mb-2">
-            Catálogo Permanente
+            Catálogo
           </span>
           <h1 className="font-headline-lg-mobile md:font-headline-lg text-primary">
-            Colección de Piezas Criollas
+            Colección de Piezas
           </h1>
         </div>
 
