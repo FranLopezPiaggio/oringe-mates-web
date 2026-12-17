@@ -1,5 +1,13 @@
-export type PaymentMethod = 'transferencia' | 'efectivo' | 'mercadopago' | 'tarjeta';
-export type DeliveryType = 'envio_domicilio' | 'retiro_local';
+import {
+  calculateTotals,
+  formatAR,
+  type DeliveryType,
+  type PaymentMethod,
+  type TotalsInput,
+} from '@/features/checkout/domain/totals';
+
+export { calculateTotals, formatAR };
+export type { DeliveryType, PaymentMethod, TotalsInput };
 
 export interface OrderItemInput {
   productId: string;
@@ -31,7 +39,7 @@ export interface OrderPayload {
   paymentDiscount?: number;
   shippingCost?: number;
   total: number;
-  status?: 'pending_confirmation';
+  status?: 'PENDING_CONFIRMATION' | 'pending_confirmation';
   itemsSnapshot?: OrderItemInput[];
 }
 
@@ -48,32 +56,6 @@ export const DELIVERY_LABELS: Record<DeliveryType, string> = {
   envio_domicilio: 'Envío a domicilio',
   retiro_local: 'Retiro en sucursal',
 };
-
-export interface TotalsInput {
-  couponCode?: string | null;
-  paymentMethod: PaymentMethod;
-  deliveryType: DeliveryType;
-}
-
-const FREE_SHIPPING_THRESHOLD = 80000;
-const FLAT_SHIPPING_COST = 5000;
-
-export function calculateTotals(
-  subtotal: number,
-  { couponCode, paymentMethod, deliveryType }: TotalsInput,
-): { couponDiscount: number; paymentDiscount: number; shippingCost: number; total: number } {
-  const couponDiscount =
-    couponCode?.trim().toUpperCase() === 'ORIGEN10' ? Math.round(subtotal * 0.1) : 0;
-  const paymentDiscount =
-    paymentMethod === 'transferencia' ? Math.round((subtotal - couponDiscount) * 0.15) : 0;
-  const shippingCost =
-    deliveryType === 'retiro_local' ? 0 : subtotal - couponDiscount - paymentDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
-  return { couponDiscount, paymentDiscount, shippingCost, total: Math.max(0, subtotal - couponDiscount - paymentDiscount + shippingCost) };
-}
-
-export function formatAR(n: number): string {
-  return n.toLocaleString('es-AR');
-}
 
 export function formatOrderDate(d: Date | string): string {
   const date = typeof d === 'string' ? new Date(d) : d;

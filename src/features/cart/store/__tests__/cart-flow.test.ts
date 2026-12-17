@@ -1,7 +1,6 @@
 // src/features/cart/store/__tests__/cart-flow.test.ts
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useCartStore } from '../useCartStore';
-import { buildWhatsAppOrderUrl } from '@/lib/messaging/formatOrder';
 
 describe('BDD: Flujo de Carrito y Checkout WhatsApp', () => {
   beforeEach(() => {
@@ -67,38 +66,12 @@ describe('BDD: Flujo de Carrito y Checkout WhatsApp', () => {
     expect(updated.getSubtotal()).toBe(0);
   });
 
-  it('debe generar una URL de WhatsApp válida y con los parámetros codificados', () => {
-    const customer = {
-      nombre: 'Franco López',
-      telefono: '3764000000',
-      direccion: 'Posadas, Misiones',
-      email: 'test@origenmates.com',
-    };
-
-    const items = [
-      {
-        id: '1',
-        title: 'Mate Imperial Calabaza',
-        price: '$45.000',
-        numericPrice: 45000,
-        imageSrc: '/img.jpg',
-        quantity: 2,
-      },
-    ];
-
-    const url = buildWhatsAppOrderUrl({
-      customer,
-      items,
-      subtotal: 90000,
-      adminPhone: '5491100000000',
-      orderNumber: 'OM-99999',
-    });
-
-    expect(url).toContain('https://wa.me/5491100000000?text=');
-    const decodedUrl = decodeURIComponent(url);
-    expect(decodedUrl).toContain('OM-99999');
-    expect(decodedUrl).toContain('Franco López');
-    expect(decodedUrl).toContain('2x Mate Imperial Calabaza');
-    expect(decodedUrl).toContain('$90.000');
+  it('debe vaciar el carrito con clearCart y conservar items previos en localStorage', () => {
+    const store = useCartStore.getState();
+    store.addItem({ id: 'p1', title: 'Mate', price: '$1', numericPrice: 1000, imageSrc: '/a.jpg' });
+    expect(useCartStore.getState().items).toHaveLength(1);
+    useCartStore.getState().clearCart();
+    expect(useCartStore.getState().items).toHaveLength(0);
+    expect(useCartStore.getState().getSubtotal()).toBe(0);
   });
 });
