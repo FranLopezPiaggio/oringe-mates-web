@@ -34,6 +34,7 @@ npm run dev
 | `CLOUDINARY_API_KEY` | Opcional | ídem. |
 | `CLOUDINARY_API_SECRET` | Opcional | ídem. |
 | `LOW_STOCK_THRESHOLD` | Opcional | Umbral de alerta de stock bajo (default `3`). |
+| `CRON_SECRET` | Producción | Secreto que valida el header `Authorization: Bearer` del cron de expiración de reservas. |
 
 ## Scripts
 
@@ -47,6 +48,7 @@ npm run dev
 | `npm run db:migrate` | Aplica migraciones a `DATABASE_URL`. |
 | `npm run db:seed` | Carga categorías, productos e inventario inicial. |
 | `npm run db:make-admin -- <email> <password>` | Crea (o reutiliza) un usuario de Supabase Auth y lo marca `admin` en `profiles`. |
+| `npm run db:expire-reservations` | Ejecuta manualmente la cancelación de pedidos pendientes con reserva vencida (misma lógica que el cron). |
 
 ## Acceso al backoffice
 
@@ -63,6 +65,7 @@ npm run dev
 - `/checkout` — Formulario de contacto/entrega/pago y resumen; crea la orden y redirige a WhatsApp.
 - `/checkout/success?order=...` — Confirmación con número de pedido y link de respaldo a WhatsApp.
 - `/blog`, `/blog/[slug]` — Contenido editorial.
+- `/envios-y-entregas`, `/faq`, `/terminos`, `/privacidad`, `/cambios-y-devoluciones` — Páginas informativas y legales enlazadas desde el footer.
 
 ### Backoffice (`/admin`)
 - `/admin` — KPIs: facturación (solo `CONFIRMED`/`SHIPPED`), ticket promedio, últimos 30 días, pendientes de cobro/envío, top 10 productos y alertas de stock.
@@ -74,6 +77,21 @@ npm run dev
   - `CONFIRMED → CANCELLED`: repone stock físico.
 - `/admin/productos`, `/admin/productos/nuevo`, `/admin/productos/[id]` — CRUD de productos, precios, stock, SKU, categoría, flags y subida de imagen firmada a Cloudinary.
 - `/admin/categorias` — CRUD de categorías.
+
+## Cron de reservas vencidas
+
+`GET`/`POST /api/cron/expire-reservations` recorre pedidos `PENDING_CONFIRMATION` con `reservation_expires_at <= now()`, los pasa a `CANCELLED` y libera `inventory.reserved_stock` en una transacción con bloqueo de fila.
+
+- Requiere el header `Authorization: Bearer <CRON_SECRET>`; responde `503` si la variable no está configurada.
+- `vercel.json` agenda el cron cada hora (`0 * * * *`); en Vercel, definí `CRON_SECRET` en las variables de entorno del proyecto para que el header se envíe automáticamente.
+- En otros entornos podés llamar al endpoint desde tu scheduler o correr `npm run db:expire-reservations`.
+
+## Seguridad
+
+- **RLS:** la migración `0002_hardening_rls` habilita Row Level Security en todas las tablas de aplicación y, en entornos Supabase, revoca privilegios de `anon` y `authenticated` (incluidos default privileges). El backend accede por conexión directa Postgres / `service_role`.
+- **Rate limiting:** `createOrder` admite 10 intentos por minuto por IP y `subscribeNewsletter` 5 por minuto (ventana en memoria por instancia). Si el tráfico crece o hay múltiples instancias, reemplazar el store de `src/lib/rateLimit.ts` por un backend compartido (Redis/Upstash).
+- **Logging:** los errores inesperados de server actions y del cron se registran como JSON estructurado con `logError` (`src/lib/logger.ts`), sin datos sensibles.
+- **Imágenes:** `next.config.ts` solo permite optimizar imágenes remotas desde `res.cloudinary.com`; el resto de las imágenes son locales o subidas firmadas a Cloudinary.
 
 ## Flujo de checkout
 
@@ -121,8 +139,10 @@ src/
 │   ├── messaging/        # Estrategia de mensajes para consultas
 │   ├── supabase/         # Clientes browser/server (@supabase/ssr)
 │   ├── env.ts
+│   ├── logger.ts         # Logging estructurado de errores
+│   ├── rateLimit.ts      # Rate limiting en memoria
 │   ├── whatsapp.ts       # Plantilla estricta + URL wa.me
-│   └── middleware.ts (src/middleware.ts)
+│   └── proxy.ts (src/proxy.ts) # Protección /admin (Next 16 proxy)
 ```
 
 ## Testing
@@ -131,4 +151,6 @@ src/
 npm test
 ```
 
-Cubre: cálculo de totales/descuentos/envío, plantilla de WhatsApp y encoding, hidratación del carrito, servicio de creación de orden (precios desde DB, cupón, stock, validaciones), máquina de estados de pedidos/efectos de stock, schemas de admin, alertas de stock y fallback del storefront.
+Cubre: cálculo de totales/descuentos/envío, plantilla de WhatsApp y encoding, hidratación del carrito, servicio de creación de orden (precios desde DB, cupón, stock, validaciones), máquina de estados de pedidos/efectos de stock, expiración de reservas, rate limiting, schemas de admin, alertas de stock y fallback del storefront.
+
+El workflow `.github/workflows/ci.yml` corre `tsc`, `lint`, tests y `build` en cada push a `main` y en pull requests.

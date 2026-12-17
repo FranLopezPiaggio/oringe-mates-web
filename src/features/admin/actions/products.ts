@@ -8,6 +8,7 @@ import {
 } from '@/features/admin/catalog/repository';
 import type { ProductFormInput } from '@/features/admin/catalog/schemas';
 import { AdminError } from '@/features/admin/domain/errors';
+import { logError } from '@/lib/logger';
 
 export type ProductActionState =
   | { ok: true; id: string }
@@ -36,6 +37,7 @@ export async function saveProductAction(
     if (error instanceof AdminError) {
       return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
     }
+    logError('admin.saveProduct', error);
     return { ok: false, message: 'No pudimos guardar el producto. Intentá de nuevo.' };
   }
 }

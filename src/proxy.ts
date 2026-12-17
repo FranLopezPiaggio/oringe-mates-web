@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const PUBLIC_ADMIN_PATHS = ['/login'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (PUBLIC_ADMIN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {

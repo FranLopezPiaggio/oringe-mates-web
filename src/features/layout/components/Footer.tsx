@@ -25,12 +25,12 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <Link href="/envios-y-entregas" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Envíos y Entregas
                 </Link>
               </li>
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <Link href="/faq" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Preguntas Frecuentes
                 </Link>
               </li>
@@ -44,17 +44,17 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <Link href="/terminos" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Términos &amp; Condiciones
                 </Link>
               </li>
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <Link href="/privacidad" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Políticas de Privacidad
                 </Link>
               </li>
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <Link href="/cambios-y-devoluciones" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Cambios y Devoluciones
                 </Link>
               </li>

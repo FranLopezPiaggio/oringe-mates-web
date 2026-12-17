@@ -8,6 +8,7 @@ import {
 } from '@/features/admin/catalog/repository';
 import type { CategoryFormInput } from '@/features/admin/catalog/schemas';
 import { AdminError } from '@/features/admin/domain/errors';
+import { logError } from '@/lib/logger';
 
 export type CategoryActionState =
   | { ok: true; id?: string }
@@ -27,6 +28,7 @@ export async function saveCategoryAction(input: CategoryFormInput): Promise<Cate
     if (error instanceof AdminError) {
       return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
     }
+    logError('admin.saveCategory', error);
     return { ok: false, message: 'No pudimos guardar la categoría. Intentá de nuevo.' };
   }
 }
@@ -43,6 +45,7 @@ export async function deleteCategoryAction(id: string): Promise<CategoryActionSt
     return { ok: true };
   } catch (error) {
     if (error instanceof AdminError) return { ok: false, message: error.message };
+    logError('admin.deleteCategory', error);
     return { ok: false, message: 'No pudimos eliminar la categoría. Intentá de nuevo.' };
   }
 }

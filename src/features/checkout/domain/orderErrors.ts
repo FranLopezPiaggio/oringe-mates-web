@@ -3,7 +3,8 @@ export type OrderErrorCode =
   | 'EMPTY_CART'
   | 'PRODUCT_NOT_FOUND'
   | 'INSUFFICIENT_STOCK'
-  | 'PERSISTENCE_ERROR';
+  | 'PERSISTENCE_ERROR'
+  | 'RATE_LIMITED';
 
 export class OrderError extends Error {
   constructor(

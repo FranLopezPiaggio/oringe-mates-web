@@ -1,16 +1,18 @@
-import type { NextConfig } from "next";
+import path from 'node:path';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: path.join(__dirname),
+  },
   images: {
     remotePatterns: [
-      // Si quieres permitir cualquier dominio HTTPS (útil para desarrollo/prototipos):
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'res.cloudinary.com',
       },
     ],
-  /* config options here */
-},
+  },
 };
 
 export default nextConfig;
