@@ -34,3 +34,8 @@
 - Qué pasó: la migración de RLS debe contemplar roles de Supabase (`anon`/`authenticated`) que no existen en un Postgres local; se resolvió con un bloque `DO` condicionado por `pg_roles` y `REVOKE` vía `EXECUTE`.
 - Por qué: si se escribe `REVOKE ... FROM anon` directo, la migración falla en local/CI sin Supabase y no se puede verificar el resto del esquema.
 - Regla nueva: toda migración con políticas/grants específicos de Supabase va dentro de `DO` con chequeo de rol, y el job de reservas vencidas se prueba con reloj controlado + idempotencia contra Postgres local; el rate limit en memoria es por instancia y debe migrarse a Redis si se escala a múltiples instancias.
+
+## 2026-12-17 · Alineación e2e (catálogo, revisión de stock, OM-) · lección
+- Qué pasó: re-ejecutar el seed con `onConflictDoUpdate` actualizó nombres/precios/combos sin duplicar, pero el inventario se dejó con `onConflictDoNothing` para no pisar stock/reservas existentes; los pedidos sin stock libre ahora se crean con `is_under_review` y reservan solo lo disponible (`min(disponible, cantidad)`).
+- Por qué: el seed debe ser idempotente para datos de catálogo, pero destructivo con inventario si se sobreescribe stock en una base viva; bloquear el checkout por falta de stock contradecía el flujo de revisión manual de taller.
+- Regla nueva: el número visible de pedido se centraliza en `formatOrderNumberDisplay` (`OM-####`) manteniendo `order_number` entero en DB; cualquier cambio de stock en creación de orden debe ser no bloqueante y quedar marcado en el pedido para revisión del admin.
