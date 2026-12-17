@@ -54,9 +54,7 @@ export async function proxy(request: NextRequest) {
       .maybeSingle();
 
     if (profile?.role !== 'admin') {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('error', 'forbidden');
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(new URL('/', request.url));
     }
   }
 

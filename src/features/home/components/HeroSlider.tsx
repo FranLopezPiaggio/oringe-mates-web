@@ -21,7 +21,7 @@ const DEFAULT_SLIDES: Slide[] = [
     overline: 'Tradición • Momentos únicos',
     title: 'Tradición que se comparte',
     subtitle: 'Mates, bombillas y accesorios pensados para tu pausa diaria.',
-    ctaLabel: 'Explorar productos →',
+    ctaLabel: 'EXPLORAR PRODUCTOS →',
     ctaHref: '/catalogo',
   },
   {
@@ -30,7 +30,7 @@ const DEFAULT_SLIDES: Slide[] = [
     overline: 'Hecho a mano • Litoral',
     title: 'El compañero de cada día',
     subtitle: 'Materia noble y huella irrepetible de lo hecho a mano.',
-    ctaLabel: 'Explorar productos →',
+    ctaLabel: 'EXPLORAR PRODUCTOS →',
     ctaHref: '/catalogo',
   },
 ];
@@ -42,7 +42,7 @@ export default function HeroSlider({ slides = DEFAULT_SLIDES }: { slides?: Slide
   return (
     <section className="relative w-full min-h-[600px] lg:h-[85vh] overflow-hidden bg-brand-brown">
       <Image key={slide.imageSrc} src={slide.imageSrc} alt={slide.imageAlt} fill priority sizes="100vw" className="object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/60 via-black/30 to-transparent" />
       <div className="relative z-10 max-w-[1380px] mx-auto px-4 md:px-16 h-full min-h-[600px] lg:h-[85vh] flex flex-col justify-center">
         <p className="font-sans text-xs uppercase tracking-widest text-cream/80 mb-4">{slide.overline}</p>
         <h1 className="font-serif text-4xl md:text-6xl leading-tight text-white max-w-2xl">{slide.title}</h1>

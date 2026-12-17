@@ -11,8 +11,10 @@ export default function StoreLayout({
 }>) {
   return (
     <>
-      <AnnouncementBar />
-      <Navbar />
+      <div className="sticky top-0 z-40">
+        <AnnouncementBar />
+        <Navbar />
+      </div>
       {children}
       <Footer />
       <CartDrawer />

@@ -30,7 +30,7 @@ export default function CategoryGrid({ categories = DEFAULT_CATEGORIES }: { cate
           {categories.map((cat) => (
             <Link key={cat.slug} href={cat.href} className="group relative block aspect-[3/4] overflow-hidden bg-surface-card">
               <Image src={cat.imageSrc} alt={cat.imageAlt} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-4 pt-10">
+              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 via-black/20 to-transparent p-4 pt-10">
                 <p className="font-sans text-xs font-semibold uppercase tracking-widest text-white">{cat.title}</p>
               </div>
             </Link>

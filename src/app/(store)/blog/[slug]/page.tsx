@@ -1,9 +1,12 @@
 // src/app/blog/[slug]/page.tsx
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ALL_POSTS } from '@/features/blog/data/blog';
+import { resolveBlogSlug } from '@/features/blog/data/blog';
+import { buildBlogPostMetadata } from '@/features/blog/metadata';
+import ShareArticleButtons from '@/features/blog/components/ShareArticleButtons';
+import { getSiteUrl } from '@/lib/site';
 import { ArrowLeft, Clock } from 'lucide-react';
 
 interface BlogPostPageProps {
@@ -15,23 +18,25 @@ interface BlogPostPageProps {
 // Generación de metadatos dinámicos para SEO
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = ALL_POSTS.find((p) => p.slug === slug);
-  if (!post) return { title: 'Artículo no encontrado' };
+  const resolved = resolveBlogSlug(slug);
+  if (!resolved) return { title: 'Artículo no encontrado' };
 
-  return {
-    title: `${post.title} • Origen Mates`,
-    description: post.excerpt,
-  };
+  return buildBlogPostMetadata(resolved.post);
 }
 
 // Server Component
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = ALL_POSTS.find((p) => p.slug === slug);
+  const resolved = resolveBlogSlug(slug);
 
-  if (!post) {
+  if (!resolved) {
     notFound();
   }
+  if (resolved.redirectTo) {
+    redirect(resolved.redirectTo);
+  }
+  const post = resolved.post;
+  const shareUrl = `${getSiteUrl()}/blog/${post.slug}`;
 
   return (
     <article className="w-full max-w-[840px] mx-auto px-margin md:px-margin-desktop py-space-2xl md:py-space-3xl">
@@ -67,6 +72,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
       </header>
 
+      <div className="mb-8">
+        <ShareArticleButtons title={post.title} url={shareUrl} />
+      </div>
+
       {/* Imagen Principal */}
       <div className="relative w-full aspect-[16/10] overflow-hidden border border-outline-variant bg-surface-container-low mb-10">
         <Image
@@ -95,7 +104,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </p>
         </div>
         <Link
-          href="/productos"
+          href="/catalogo"
           className="px-6 py-3 border border-primary text-primary font-label-uppercase text-xs uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-colors"
         >
           Explorar Piezas

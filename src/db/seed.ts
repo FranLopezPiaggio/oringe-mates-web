@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { getDb } from './index';
-import { categories, inventory, products } from './schema';
+import { appSettings, categories, inventory, products } from './schema';
 import { CATALOG_PRODUCTS } from '@/features/catalog/data/catalog';
 
 const CATEGORY_NAMES = ['Mates', 'Bombillas', 'Termos', 'Accesorios', 'Combos'];
@@ -31,6 +31,13 @@ function parsePrice(value?: string): number | null {
 
 async function seed() {
   const db = getDb();
+
+  const envThreshold = process.env.LOW_STOCK_THRESHOLD;
+  const defaultThreshold = envThreshold && /^\d+$/.test(envThreshold) ? envThreshold : '3';
+  await db
+    .insert(appSettings)
+    .values({ key: 'low_stock_threshold', value: defaultThreshold })
+    .onConflictDoNothing({ target: appSettings.key });
 
   const categoryNames = [...new Set([...CATEGORY_NAMES, ...CATALOG_PRODUCTS.map((p) => p.category)])];
   for (const [index, name] of categoryNames.entries()) {

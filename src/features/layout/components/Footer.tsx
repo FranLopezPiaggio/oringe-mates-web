@@ -1,4 +1,4 @@
-import { Banknote, CreditCard, Package } from 'lucide-react';
+import { Banknote, Landmark } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Footer() {
@@ -24,6 +24,11 @@ export default function Footer() {
               Navegación &amp; FAQ
             </h3>
             <ul className="space-y-2">
+              <li>
+                <Link href="/nosotros" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                  Nuestra historia
+                </Link>
+              </li>
               <li>
                 <Link href="/envios-y-entregas" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
                   Envíos y Entregas
@@ -108,27 +113,31 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Barra inferior de copyright y sellos */}
-        <div className="mt-12 pt-6 border-t border-outline-variant flex flex-col md:flex-row items-center justify-between gap-4">
+        {/* Franja de medios de pago aceptados */}
+        <div className="mt-12 pt-6 border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="font-label-uppercase text-[10px] text-outline tracking-wider uppercase">
+            Medios de pago aceptados
+          </p>
+          <ul className="flex flex-wrap items-center gap-3">
+            <li className="inline-flex items-center gap-2 border border-outline-variant px-3 py-1.5 font-sans text-[11px] uppercase tracking-wider text-cream/75">
+              <Landmark className="w-4 h-4" aria-hidden="true" />
+              Transferencia bancaria · 15% OFF
+            </li>
+            <li className="inline-flex items-center gap-2 border border-outline-variant px-3 py-1.5 font-sans text-[11px] uppercase tracking-wider text-cream/75">
+              <Banknote className="w-4 h-4" aria-hidden="true" />
+              Efectivo
+            </li>
+          </ul>
+        </div>
+
+        {/* Copyright */}
+        <div className="mt-6 pt-4 border-t border-outline-variant/50 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-body-sm text-[12px] text-outline text-center md:text-left">
             © 2026 Origen Mates. Todos los derechos reservados.
           </p>
-          <div className="flex items-center gap-6">
-            <span className="font-label-uppercase text-[10px] text-outline tracking-wider uppercase">
-              Pago Seguro SSL
-            </span>
-            <div className="flex items-center gap-3 text-outline">
-              <span className="text-xl" title="Tarjetas de crédito y débito">
-                <CreditCard/>
-              </span>
-              <span className="text-xl" title="Pagos bancarios">
-                <Banknote/>
-              </span>
-              <span className="text-xl" title="Embalaje seguro y sustentable">
-                <Package/>
-              </span>
-            </div>
-          </div>
+          <span className="font-label-uppercase text-[10px] text-outline tracking-wider uppercase">
+            Envíos a todo el país
+          </span>
         </div>
       </div>
     </footer>

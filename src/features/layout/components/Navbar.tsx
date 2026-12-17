@@ -6,7 +6,7 @@ import CartTrigger from '@/features/cart/components/CartTrigger';
 // Server Component
 export default function Navbar() {
   return (
-    <header className="w-full bg-bg-warm border-b border-border-warm sticky top-0 z-40">
+    <header className="w-full bg-bg-warm border-b border-border-warm">
       {/* FILA 1: Logotipo Central Soberbio */}
       <div className="max-w-[1380px] mx-auto px-margin md:px-margin-desktop pt-6 pb-4 flex flex-col items-center justify-center border-b border-border-warm/60">
         <Link className="group text-center" href="/">
@@ -75,7 +75,7 @@ export default function Navbar() {
           </Link>
           <Link
             className="text-brand-brown/70 hover:text-brand-brown transition-colors duration-150 font-sans text-xs font-semibold tracking-widest uppercase"
-            href="/#manifiesto"
+            href="/nosotros"
           >
             Nosotros
           </Link>

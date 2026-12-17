@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { getSiteUrl } from '@/lib/site';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -15,6 +16,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: 'Origen Mates',
   description: 'Mates artesanales de tradición y calidad superior.',
 };

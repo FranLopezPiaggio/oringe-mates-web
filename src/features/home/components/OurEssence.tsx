@@ -14,8 +14,8 @@ export default function OurEssence() {
           Cada pieza celebra la imperfección orgánica y busca ser un puente entre la naturaleza del Litoral y tus momentos cotidianos.
         </p>
         <div>
-          <Link href="#manifiesto" className="inline-flex items-center justify-center px-8 py-4 border border-cream/60 text-cream font-sans text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-brand-brown transition-colors duration-200">
-            Conocé nuestra historia →
+          <Link href="/nosotros" className="inline-flex items-center justify-center px-8 py-4 border border-cream/60 text-cream font-sans text-xs font-semibold uppercase tracking-widest hover:bg-cream hover:text-brand-brown transition-colors duration-200">
+            CONOCÉ NUESTRA HISTORIA →
           </Link>
         </div>
       </div>

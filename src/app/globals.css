@@ -76,8 +76,10 @@
 
 @layer base {
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-serif);
+    font-weight: 500;
   }
 }
 
@@ -105,7 +107,7 @@
   font-size: 36px;
   line-height: 44px;
   letter-spacing: -0.01em;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility font-display-hero {
@@ -113,7 +115,7 @@
   font-size: 56px;
   line-height: 64px;
   letter-spacing: -0.02em;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility font-headline-lg {
@@ -121,7 +123,7 @@
   font-size: 40px;
   line-height: 48px;
   letter-spacing: -0.01em;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility font-title-editorial {
@@ -129,7 +131,7 @@
   font-size: 18px;
   line-height: 26px;
   letter-spacing: 0.01em;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility font-body-sm {
@@ -172,7 +174,7 @@
   font-family: var(--font-playfair), serif;
   font-size: 28px;
   line-height: 36px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility font-body-md {
@@ -186,7 +188,7 @@
   font-family: var(--font-playfair), serif;
   font-size: 20px;
   line-height: 28px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 @utility text-headline-sm {
@@ -202,5 +204,5 @@
   font-family: var(--font-playfair), serif;
   font-size: 32px;
   line-height: 40px;
-  font-weight: 400;
+  font-weight: 500;
 }

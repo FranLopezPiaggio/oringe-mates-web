@@ -1,6 +1,9 @@
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { inventory, orderItems, orders, products } from '@/db/schema';
+import { getLowStockThresholdFromDb } from './settings';
+
+export { getLowStockThreshold } from './settings';
 
 const BILLED_STATUSES = ['CONFIRMED', 'SHIPPED'] as const;
 
@@ -33,11 +36,6 @@ export interface DashboardMetrics {
   lowStockThreshold: number;
 }
 
-export function getLowStockThreshold(): number {
-  const raw = Number(process.env.LOW_STOCK_THRESHOLD);
-  return Number.isFinite(raw) && raw >= 0 ? raw : 3;
-}
-
 export function filterLowStock(
   rows: { productId: string; title: string; sku: string; stock: number; reservedStock: number }[],
   threshold: number,
@@ -53,7 +51,7 @@ export function filterLowStock(
 
 export async function getDashboardMetrics(now: Date = new Date()): Promise<DashboardMetrics> {
   const db = getDb();
-  const threshold = getLowStockThreshold();
+  const threshold = await getLowStockThresholdFromDb();
   const since = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const [billed] = await db

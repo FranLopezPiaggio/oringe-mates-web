@@ -30,6 +30,7 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sí | Anon key pública de Supabase. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sí (admin) | Chequeo de rol en middleware y script de admin. Solo server-side. |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | Sí | Número de la tienda solo dígitos, con país (ej: `5493765402968`). |
+| `NEXT_PUBLIC_SITE_URL` | Opcional (producción) | URL pública del sitio para `metadataBase`, Open Graph, canonical y links de compartir (default `http://localhost:3000`). |
 | `CLOUDINARY_CLOUD_NAME` | Opcional | Subida firmada de imágenes desde admin. |
 | `CLOUDINARY_API_KEY` | Opcional | ídem. |
 | `CLOUDINARY_API_SECRET` | Opcional | ídem. |
@@ -54,7 +55,7 @@ npm run dev
 
 1. Corré `npm run db:make-admin -- admin@tudominio.com "contraseña-segura"`.
 2. Ingresá en `/login` con esas credenciales.
-3. El middleware valida sesión + `profiles.role === 'admin'` para todo `/admin/*`.
+3. El proxy (`src/proxy.ts`, antes middleware) valida sesión + `profiles.role === 'admin'` para todo `/admin/*`; sin sesión redirige a `/login` y con sesión sin rol admin redirige a `/`.
 
 ## Rutas principales
 
@@ -64,7 +65,8 @@ npm run dev
 - `/producto/[slug]` — Detalle de producto con selección de cantidad.
 - `/checkout` — Formulario de contacto/entrega/pago y resumen; crea la orden y redirige a WhatsApp.
 - `/checkout/success?order=...` — Confirmación con número de pedido y link de respaldo a WhatsApp.
-- `/blog`, `/blog/[slug]` — Contenido editorial.
+- `/blog`, `/blog/[slug]` — Contenido editorial (4 temáticas: historia, curar, elegir y cuidados). Incluye Open Graph dinámico, canonical, compartir por WhatsApp y copiar enlace. Slugs anteriores (`como-curar-tu-mate-nuevo`, `como-elegir-la-yerba-ideal`) redirigen al canónico.
+- `/nosotros` — Historia y filosofía de la marca (destino del CTA “Conocé nuestra historia”).
 - `/envios-y-entregas`, `/faq`, `/terminos`, `/privacidad`, `/cambios-y-devoluciones` — Páginas informativas y legales enlazadas desde el footer.
 
 ### Backoffice (`/admin`)
@@ -77,6 +79,7 @@ npm run dev
   - `CONFIRMED → CANCELLED`: repone stock físico.
 - `/admin/productos`, `/admin/productos/nuevo`, `/admin/productos/[id]` — CRUD de productos, precios, stock, SKU, categoría, flags y subida de imagen firmada a Cloudinary.
 - `/admin/categorias` — CRUD de categorías.
+- `/admin/configuracion` — Configuración operativa; el umbral crítico de stock bajo se guarda en `app_settings` y alimenta las alertas del Dashboard (fallback a `LOW_STOCK_THRESHOLD`).
 
 ## Cron de reservas vencidas
 
@@ -117,6 +120,7 @@ Esquema en `src/db/schema/index.ts`, migraciones en `drizzle/`:
 - `orders` (`status`: `PENDING_CONFIRMATION | CONFIRMED | SHIPPED | CANCELLED`; `is_under_review`; `reservation_expires_at`; totales y datos de cliente/entrega/pago)
 - `order_items` (snapshot de título, precio unitario, cantidad y variantes)
 - `newsletter_subscribers`
+- `app_settings` (`key`, `value`, `updated_at`; guarda por ejemplo `low_stock_threshold`)
 
 ## Estructura
 
@@ -153,6 +157,6 @@ src/
 npm test
 ```
 
-Cubre: cálculo de totales/descuentos/envío, plantilla de WhatsApp y encoding, hidratación del carrito, servicio de creación de orden (precios desde DB, cupón, stock, validaciones), máquina de estados de pedidos/efectos de stock, expiración de reservas, rate limiting, schemas de admin, alertas de stock y fallback del storefront.
+Cubre: cálculo de totales/descuentos/envío, plantilla de WhatsApp y encoding, hidratación del carrito, servicio de creación de orden (precios desde DB, cupón, stock, revisión manual y validaciones), máquina de estados de pedidos/efectos de stock, expiración de reservas, rate limiting, schemas de admin, configuración/umbral de stock, blog/Open Graph/aliases y fallback del storefront.
 
 El workflow `.github/workflows/ci.yml` corre `tsc`, `lint`, tests y `build` en cada push a `main` y en pull requests.
