@@ -39,3 +39,8 @@
 - Qué pasó: re-ejecutar el seed con `onConflictDoUpdate` actualizó nombres/precios/combos sin duplicar, pero el inventario se dejó con `onConflictDoNothing` para no pisar stock/reservas existentes; los pedidos sin stock libre ahora se crean con `is_under_review` y reservan solo lo disponible (`min(disponible, cantidad)`).
 - Por qué: el seed debe ser idempotente para datos de catálogo, pero destructivo con inventario si se sobreescribe stock en una base viva; bloquear el checkout por falta de stock contradecía el flujo de revisión manual de taller.
 - Regla nueva: el número visible de pedido se centraliza en `formatOrderNumberDisplay` (`OM-####`) manteniendo `order_number` entero en DB; cualquier cambio de stock en creación de orden debe ser no bloqueante y quedar marcado en el pedido para revisión del admin.
+
+## 2026-12-17 · A.4-A.6 (blog, settings, estética) · lección
+- Qué pasó: los slugs viejos del blog se resolvieron con alias + `redirect()` en la página canónica, y el umbral de stock se movió a `app_settings` con fallback a env; la nueva tabla requirió RLS explícito en su migración porque `0002` solo cubrió las tablas existentes.
+- Porqué: renombrar slugs rompe enlaces compartidos, y una tabla nueva en Supabase sin RLS queda expuesta aunque las anteriores estén protegidas.
+- Regla nueva: todo cambio de slug de contenido deja alias/redirect y test; toda tabla nueva debe incluir `ENABLE ROW LEVEL SECURITY` + revoke de roles en su propia migración; los ajustes editables por admin viven en `app_settings` con fallback por env y validación de rango.
