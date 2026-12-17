@@ -7,6 +7,7 @@ import {
 } from '@/features/admin/orders/domain/orderStatus';
 import type { AdminOrderSummary } from '@/features/admin/orders/services/orderAdminRepository';
 import { formatAR } from '@/features/checkout/domain/totals';
+import { formatOrderNumberDisplay } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,16 +91,23 @@ export default async function AdminOrdersPage({
             <tbody className="divide-y divide-border-warm">
               {orders.map((order) => (
                 <tr key={order.id}>
-                  <td className="px-4 py-3 font-semibold">#{order.orderNumber}</td>
+                  <td className="px-4 py-3 font-semibold">#{formatOrderNumberDisplay(order.orderNumber)}</td>
                   <td className="px-4 py-3">{order.customerName}</td>
                   <td className="px-4 py-3 text-brand-brown/70 whitespace-nowrap">
                     {new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' }).format(order.createdAt)}
                   </td>
                   <td className="px-4 py-3 text-right">${formatAR(order.total)}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block px-2 py-0.5 text-[11px] uppercase tracking-wider ${STATUS_STYLES[order.status]}`}>
-                      {ORDER_STATUS_LABELS[order.status]}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`inline-block px-2 py-0.5 text-[11px] uppercase tracking-wider ${STATUS_STYLES[order.status]}`}>
+                        {ORDER_STATUS_LABELS[order.status]}
+                      </span>
+                      {order.isUnderReview && (
+                        <span className="inline-block px-2 py-0.5 text-[11px] uppercase tracking-wider bg-tertiary-fixed text-tertiary-container">
+                          Revisión de stock
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/pedidos/${order.id}`} className="text-brand-olive hover:text-brand-brown underline underline-offset-4">

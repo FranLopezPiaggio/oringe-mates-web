@@ -40,6 +40,7 @@ export async function createOrderWithRepository(
   const recordById = new Map(records.map((record) => [record.id, record]));
 
   const items: OrderItemInput[] = [];
+  let underReview = false;
   for (const productId of productIds) {
     const record = recordById.get(productId);
     if (!record || !record.isActive) {
@@ -51,12 +52,7 @@ export async function createOrderWithRepository(
     const quantity = quantityById.get(productId)!;
     const available = Math.max(0, record.stock - record.reservedStock);
     if (available < quantity) {
-      throw new OrderError(
-        'INSUFFICIENT_STOCK',
-        record.stock <= 0
-          ? `"${record.title}" está agotado.`
-          : `No hay stock suficiente de "${record.title}" (disponible: ${available}).`,
-      );
+      underReview = true;
     }
     items.push({
       productId: record.id,
@@ -96,6 +92,7 @@ export async function createOrderWithRepository(
     subtotal,
     shippingCost,
     total,
+    isUnderReview: underReview,
     reservationExpiresAt,
     items,
   });
@@ -117,6 +114,7 @@ export async function createOrderWithRepository(
     paymentDiscount,
     shippingCost,
     total,
+    isUnderReview: underReview,
     status: 'PENDING_CONFIRMATION',
     itemsSnapshot: items,
   };

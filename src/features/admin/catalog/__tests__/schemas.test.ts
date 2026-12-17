@@ -12,6 +12,7 @@ describe('admin catalog schemas', () => {
     expect(parsed.stock).toBe(5);
     expect(parsed.isActive).toBe(true);
     expect(parsed.badge).toBeNull();
+    expect(parsed.originalPrice).toBeNull();
     expect(parsed.categoryId).toBeNull();
   });
 
@@ -29,6 +30,12 @@ describe('admin catalog schemas', () => {
       expect(keys).toContain('stock');
       expect(keys).toContain('imageUrl');
     }
+  });
+
+  it('normaliza precio original opcional y rechaza negativos', () => {
+    expect(productFormSchema.parse({ title: 'Combo', price: 100, stock: 1, originalPrice: '120000' }).originalPrice).toBe(120000);
+    expect(productFormSchema.parse({ title: 'Mate', price: 100, stock: 1, originalPrice: '' }).originalPrice).toBeNull();
+    expect(productFormSchema.safeParse({ title: 'Mate', price: 100, stock: 1, originalPrice: -1 }).success).toBe(false);
   });
 
   it('slugify quita acentos y espacios', () => {

@@ -56,19 +56,31 @@ describe('createOrderWithRepository', () => {
     expect(order.orderNumber).toBe('1001');
     expect(order.deliveryAddress).toBe('Retiro en local');
     expect(order.status).toBe('PENDING_CONFIRMATION');
+    expect(order.isUnderReview).toBe(false);
 
     const persisted = createSpy.mock.calls[0][0];
     expect(persisted.total).toBe(68850);
     expect(persisted.items[0].unitPrice).toBe(45000);
     expect(persisted.reservationExpiresAt.getTime()).toBe(now.getTime() + RESERVATION_TTL_MS);
     expect(persisted.orderHash).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    expect(persisted.isUnderReview).toBe(false);
   });
 
-  it('rechaza con INSUFFICIENT_STOCK si no hay stock disponible', async () => {
-    await expect(
-      createOrderWithRepository({ ...baseInput, items: [{ productId: '2', quantity: 1 }] }, repo),
-    ).rejects.toMatchObject({ code: 'INSUFFICIENT_STOCK' });
-    expect(createSpy).not.toHaveBeenCalled();
+  it('crea la orden en revisión manual si no hay stock libre suficiente', async () => {
+    const now = new Date(2026, 4, 10, 15, 30);
+    const order = await createOrderWithRepository(
+      { ...baseInput, items: [{ productId: '2', quantity: 1 }] },
+      repo,
+      now,
+    );
+
+    expect(order.status).toBe('PENDING_CONFIRMATION');
+    expect(order.isUnderReview).toBe(true);
+    expect(order.items[0]).toMatchObject({ productId: '2', unitPrice: 18500, quantity: 1 });
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    const persisted = createSpy.mock.calls[0][0];
+    expect(persisted.isUnderReview).toBe(true);
+    expect(persisted.total).toBe(14152);
   });
 
   it('ignora cupones inválidos, cobra envío y registra pago en efectivo', async () => {

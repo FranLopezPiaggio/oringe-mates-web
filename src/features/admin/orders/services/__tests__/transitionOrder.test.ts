@@ -28,6 +28,7 @@ function makeRepo(initialStatus: OrderStatus | null) {
     subtotal: 45000,
     shippingCost: 0,
     total: 45000,
+    isUnderReview: false,
     reservationExpiresAt: null,
     createdAt: new Date(),
     items: [],

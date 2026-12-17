@@ -16,6 +16,7 @@ export interface AdminProduct {
   slug: string;
   description: string;
   price: number;
+  originalPrice: number | null;
   badge: string | null;
   isNew: boolean;
   isTrending: boolean;
@@ -79,6 +80,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       slug: products.slug,
       description: products.description,
       price: products.price,
+      originalPrice: products.originalPrice,
       badge: products.badge,
       isNew: products.isNew,
       isTrending: products.isTrending,
@@ -126,6 +128,7 @@ export async function createAdminProduct(input: ProductFormInput): Promise<strin
           slug,
           description: data.description,
           price: data.price,
+          originalPrice: data.originalPrice,
           badge: data.badge,
           isNew: data.isNew,
           isTrending: data.isTrending,
@@ -169,6 +172,7 @@ export async function updateAdminProduct(id: string, input: ProductFormInput): P
           slug,
           description: data.description,
           price: data.price,
+          originalPrice: data.originalPrice,
           badge: data.badge,
           isNew: data.isNew,
           isTrending: data.isTrending,

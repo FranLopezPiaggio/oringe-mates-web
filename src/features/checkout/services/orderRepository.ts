@@ -26,6 +26,7 @@ export interface CreateOrderRecord {
   subtotal: number;
   shippingCost: number;
   total: number;
+  isUnderReview: boolean;
   reservationExpiresAt: Date;
   items: OrderItemInput[];
 }

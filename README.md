@@ -71,7 +71,7 @@ npm run dev
 - `/admin` — KPIs: facturación (solo `CONFIRMED`/`SHIPPED`), ticket promedio, últimos 30 días, pendientes de cobro/envío, top 10 productos y alertas de stock.
 - `/admin/pedidos` — Listado con filtro por estado.
 - `/admin/pedidos/[id]` — Detalle y transición de estados:
-  - `PENDING_CONFIRMATION → CONFIRMED`: descuenta stock físico y reservado (empieza a sumar a KPIs).
+  - `PENDING_CONFIRMATION → CONFIRMED`: descuenta stock físico y reservado (empieza a sumar a KPIs). Si el pedido está en revisión y no hay stock físico suficiente, la confirmación falla con aviso.
   - `PENDING_CONFIRMATION → CANCELLED`: libera reserva.
   - `CONFIRMED → SHIPPED`: despachado (sin cambio de stock).
   - `CONFIRMED → CANCELLED`: repone stock físico.
@@ -103,6 +103,8 @@ npm run dev
    - inserta orden + items y reserva stock en una transacción,
    - genera `order_number` secuencial desde 1001 y `order_hash`.
 4. El cliente abre WhatsApp con la plantilla estricta, vacía el carrito y navega a `/checkout/success`.
+5. El pedido se identifica como `#OM-1001` en WhatsApp, success y admin (en DB `order_number` sigue siendo entero secuencial).
+6. **Sin stock libre suficiente:** el pedido no se bloquea; se registra `PENDING_CONFIRMATION` con `is_under_review = true`, se reserva solo el stock disponible (0 si agotado), WhatsApp agrega la nota de verificación manual en taller y el admin muestra la alerta en listado y detalle.
 
 ## Base de datos
 
@@ -110,9 +112,9 @@ Esquema en `src/db/schema/index.ts`, migraciones en `drizzle/`:
 
 - `profiles` (`role`: `admin | customer`)
 - `categories`
-- `products`
+- `products` (incluye `original_price` para combos/ofertas con precio tachado)
 - `inventory` (`stock`, `reserved_stock`)
-- `orders` (`status`: `PENDING_CONFIRMATION | CONFIRMED | SHIPPED | CANCELLED`; `reservation_expires_at`; totales y datos de cliente/entrega/pago)
+- `orders` (`status`: `PENDING_CONFIRMATION | CONFIRMED | SHIPPED | CANCELLED`; `is_under_review`; `reservation_expires_at`; totales y datos de cliente/entrega/pago)
 - `order_items` (snapshot de título, precio unitario, cantidad y variantes)
 - `newsletter_subscribers`
 

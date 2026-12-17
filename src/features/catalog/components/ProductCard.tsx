@@ -24,11 +24,10 @@ export interface Product {
 
 export default function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((state) => state.addItem);
-  const isOutOfStock = product.stock !== undefined && product.stock <= 0;
+  const isStockPending = product.stock !== undefined && product.stock <= 0;
   const productHref = product.slug ? `/producto/${product.slug}` : undefined;
 
   const handleAddToCart = () => {
-    if (isOutOfStock) return;
     const numericPrice =
       product.numericPrice ||
       Number(product.price.replace(/[^0-9]/g, '')) ||
@@ -46,10 +45,10 @@ export default function ProductCard({ product }: { product: Product }) {
   const image = (
     <>
       <Image alt={product.imageAlt} className="object-cover transition-transform duration-500 group-hover:scale-105" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" src={product.imageSrc} />
-      {(isOutOfStock || product.isTrending || product.isNew || product.badge.startsWith('-')) && (
+      {(isStockPending || product.isTrending || product.isNew || product.badge.startsWith('-')) && (
         <span className="absolute top-3 left-3 bg-brand-olive text-white px-2 py-0.5 font-sans text-[10px] uppercase tracking-wider z-10">
-          {isOutOfStock
-            ? 'Agotado'
+          {isStockPending
+            ? 'Stock a confirmar'
             : product.isTrending
               ? 'Más vendido'
               : product.isNew
@@ -94,9 +93,8 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
           <button
             onClick={handleAddToCart}
-            disabled={isOutOfStock}
-            aria-label={isOutOfStock ? `${product.title} está agotado` : `Agregar ${product.title} al carrito`}
-            className="w-10 h-10 shrink-0 rounded-full bg-brand-brown text-cream flex items-center justify-center hover:bg-brand-olive transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-label={`Agregar ${product.title} al carrito`}
+            className="w-10 h-10 shrink-0 rounded-full bg-brand-brown text-cream flex items-center justify-center hover:bg-brand-olive transition-colors duration-150 cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4" />
           </button>

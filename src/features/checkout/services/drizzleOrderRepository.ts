@@ -1,7 +1,6 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { categories, inventory, orderItems, orders, products } from '@/db/schema';
-import { OrderError } from '../domain/orderErrors';
 import type {
   CreateOrderRecord,
   OrderProductRecord,
@@ -49,19 +48,13 @@ export function createDrizzleOrderRepository(): OrderRepository {
 
         for (const item of input.items) {
           const stockRow = inventoryByProduct.get(item.productId);
-          const available = stockRow ? stockRow.stock - stockRow.reservedStock : 0;
-          if (available < item.quantity) {
-            throw new OrderError(
-              'INSUFFICIENT_STOCK',
-              `No hay stock suficiente de "${item.title}".`,
-            );
-          }
-        }
-
-        for (const item of input.items) {
+          if (!stockRow) continue;
+          const available = Math.max(0, stockRow.stock - stockRow.reservedStock);
+          const toReserve = Math.min(available, item.quantity);
+          if (toReserve <= 0) continue;
           await tx
             .update(inventory)
-            .set({ reservedStock: sql`${inventory.reservedStock} + ${item.quantity}` })
+            .set({ reservedStock: sql`${inventory.reservedStock} + ${toReserve}` })
             .where(eq(inventory.productId, item.productId));
         }
 
@@ -83,6 +76,7 @@ export function createDrizzleOrderRepository(): OrderRepository {
             subtotal: input.subtotal,
             shippingCost: input.shippingCost,
             total: input.total,
+            isUnderReview: input.isUnderReview,
             reservationExpiresAt: input.reservationExpiresAt,
           })
           .returning({ id: orders.id, orderNumber: orders.orderNumber, orderHash: orders.orderHash });

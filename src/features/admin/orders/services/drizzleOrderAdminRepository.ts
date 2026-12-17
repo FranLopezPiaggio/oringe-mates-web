@@ -29,6 +29,7 @@ function toDetail(order: typeof orders.$inferSelect, items: (typeof orderItems.$
     subtotal: order.subtotal,
     shippingCost: order.shippingCost,
     total: order.total,
+    isUnderReview: order.isUnderReview,
     reservationExpiresAt: order.reservationExpiresAt,
     createdAt: order.createdAt,
     items: items.map((item) => ({
@@ -61,6 +62,7 @@ export function createDrizzleOrderAdminRepository(): OrderAdminRepository {
           customerName: orders.customerName,
           status: orders.status,
           total: orders.total,
+          isUnderReview: orders.isUnderReview,
           createdAt: orders.createdAt,
         })
         .from(orders)

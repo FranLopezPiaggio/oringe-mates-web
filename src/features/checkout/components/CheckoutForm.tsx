@@ -15,7 +15,11 @@ import {
   type DeliveryType,
   type PaymentMethod,
 } from '@/features/checkout/domain/totals';
-import { buildWhatsAppOrderUrl, normalizeStorePhone } from '@/lib/whatsapp';
+import {
+  buildWhatsAppOrderUrl,
+  formatOrderNumberDisplay,
+  normalizeStorePhone,
+} from '@/lib/whatsapp';
 import { ArrowLeft } from 'lucide-react';
 
 export const LAST_WA_URL_KEY = 'origen-mates:last-wa-url';
@@ -165,7 +169,9 @@ export default function CheckoutForm() {
       isCompletingRef.current = true;
       clearCart();
       closeCart();
-      router.push(`/checkout/success?order=${encodeURIComponent(result.order.orderNumber)}`);
+      router.push(
+        `/checkout/success?order=${encodeURIComponent(formatOrderNumberDisplay(result.order.orderNumber))}`,
+      );
     } catch {
       popup?.close();
       setFormError('No pudimos crear tu pedido. Revisá tu conexión e intentá de nuevo.');

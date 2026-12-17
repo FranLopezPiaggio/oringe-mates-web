@@ -10,6 +10,7 @@ import {
 import OrderStatusActions from '@/features/admin/components/OrderStatusActions';
 import { DELIVERY_LABELS, PAYMENT_LABELS } from '@/lib/whatsapp';
 import { formatAR } from '@/features/checkout/domain/totals';
+import { formatOrderNumberDisplay } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ export default async function AdminOrderDetailPage({
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-olive mb-1">
-            Pedido #{order.orderNumber} · {order.orderHash}
+            Pedido #{formatOrderNumberDisplay(order.orderNumber)} · {order.orderHash}
           </p>
           <h1 className="font-serif text-3xl md:text-4xl text-brand-brown">
             {ORDER_STATUS_LABELS[order.status]}
@@ -47,6 +48,16 @@ export default async function AdminOrderDetailPage({
           </p>
         </div>
       </header>
+
+      {order.isUnderReview && (
+        <section className="bg-tertiary-fixed/60 border border-tertiary-container/30 p-5 font-sans text-sm text-tertiary-container space-y-1">
+          <p className="font-semibold uppercase tracking-wider text-xs">Revisión manual de stock</p>
+          <p>
+            El pedido se creó sin stock libre suficiente. Verificá disponibilidad en taller antes de
+            confirmarlo: al marcarlo como cobrado se descuenta el stock físico y se libera la reserva.
+          </p>
+        </section>
+      )}
 
       <section className="bg-surface-card border border-border-warm p-6 space-y-3">
         <h2 className="font-serif text-xl text-brand-brown">Cambiar estado</h2>

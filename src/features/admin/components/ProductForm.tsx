@@ -32,6 +32,7 @@ export default function ProductForm({ categories, product }: ProductFormProps) {
     categoryId: product?.categoryId ?? '',
     description: product?.description ?? '',
     price: product ? String(product.price) : '',
+    originalPrice: product?.originalPrice != null ? String(product.originalPrice) : '',
     badge: product?.badge ?? '',
     stock: product ? String(product.stock) : '0',
     sku: product?.sku ?? '',
@@ -121,6 +122,7 @@ export default function ProductForm({ categories, product }: ProductFormProps) {
         categoryId: form.categoryId || null,
         description: form.description,
         price: Number(form.price),
+        originalPrice: form.originalPrice === '' ? null : Number(form.originalPrice),
         badge: form.badge || null,
         isNew: form.isNew,
         isTrending: form.isTrending,
@@ -179,7 +181,7 @@ export default function ProductForm({ categories, product }: ProductFormProps) {
             <textarea id="description" rows={3} value={form.description} onChange={(e) => update('description', e.target.value)} className={inputClass} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <div>
               <label htmlFor="categoryId" className={labelClass}>Categoría</label>
               <select id="categoryId" value={form.categoryId} onChange={(e) => update('categoryId', e.target.value)} className={inputClass}>
@@ -193,6 +195,11 @@ export default function ProductForm({ categories, product }: ProductFormProps) {
               <label htmlFor="price" className={labelClass}>Precio (ARS) *</label>
               <input id="price" type="number" min="0" step="1" value={form.price} onChange={(e) => update('price', e.target.value)} className={inputClass} />
               {fieldErrors.price && <p className="text-xs text-error mt-1">{fieldErrors.price}</p>}
+            </div>
+            <div>
+              <label htmlFor="originalPrice" className={labelClass}>Precio original (tachado)</label>
+              <input id="originalPrice" type="number" min="0" step="1" value={form.originalPrice} onChange={(e) => update('originalPrice', e.target.value)} placeholder="Opcional" className={inputClass} />
+              {fieldErrors.originalPrice && <p className="text-xs text-error mt-1">{fieldErrors.originalPrice}</p>}
             </div>
             <div>
               <label htmlFor="badge" className={labelClass}>Badge</label>

@@ -39,6 +39,7 @@ export interface OrderPayload {
   paymentDiscount?: number;
   shippingCost?: number;
   total: number;
+  isUnderReview?: boolean;
   status?: 'PENDING_CONFIRMATION' | 'pending_confirmation';
   itemsSnapshot?: OrderItemInput[];
 }
@@ -57,6 +58,11 @@ export const DELIVERY_LABELS: Record<DeliveryType, string> = {
   retiro_local: 'Retiro en sucursal',
 };
 
+export function formatOrderNumberDisplay(orderNumber: string | number): string {
+  const raw = String(orderNumber).trim();
+  return /^OM-/i.test(raw) ? raw.toUpperCase() : `OM-${raw}`;
+}
+
 export function formatOrderDate(d: Date | string): string {
   const date = typeof d === 'string' ? new Date(d) : d;
   const dd = String(date.getDate()).padStart(2, '0');
@@ -71,7 +77,7 @@ export function formatWhatsAppOrderMessage(o: OrderPayload): string {
   const lines: string[] = [
     '¡Hola! Te paso el resumen de mi pedido',
     '',
-    `Pedido: #${o.orderNumber} / ${o.orderHash}`,
+    `Pedido: #${formatOrderNumberDisplay(o.orderNumber)} / ${o.orderHash}`,
     'Tienda: Origen Mates',
     `Fecha: ${formatOrderDate(o.createdAt)}`,
     `Nombre: ${o.customerName}`,
@@ -83,6 +89,9 @@ export function formatWhatsAppOrderMessage(o: OrderPayload): string {
     ...(o.paymentMethod === 'efectivo' && o.payWithAmount ? [`Pago con: $${formatAR(o.payWithAmount)}`] : []),
     '',
     `Entrega: ${DELIVERY_LABELS[o.deliveryType]} (${o.deliveryAddress})`,
+    ...(o.isUnderReview
+      ? ['', 'Nota: uno o más productos requieren verificación manual de stock en taller.']
+      : []),
     '',
     'Confirmación de pedido: Ok',
     '',

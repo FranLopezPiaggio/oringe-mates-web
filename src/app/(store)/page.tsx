@@ -15,11 +15,18 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const HOME_CATEGORY_SLUGS = ['mates', 'bombillas', 'termos', 'accesorios'];
+
 export default async function HomePage() {
   const [products, categories] = await Promise.all([
     getStorefrontProducts(),
     getStorefrontCategories(),
   ]);
+
+  const mainCategories = HOME_CATEGORY_SLUGS.map((slug) =>
+    categories.find((category) => category.slug === slug),
+  ).filter((category): category is NonNullable<typeof category> => Boolean(category));
+  const gridCategories = mainCategories.length > 0 ? mainCategories : categories.slice(0, 4);
 
   const comboOrTrending = products.filter(
     (product) => product.category === 'Combos' || product.isTrending,
@@ -31,7 +38,7 @@ export default async function HomePage() {
       <HeroSlider />
       <ValueProps />
       <BrandManifesto />
-      <CategoryGrid categories={categories} />
+      <CategoryGrid categories={gridCategories} />
       <FeaturedProducts products={products} />
       <OurEssence />
       <BlogStories />

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { formatOrderNumberDisplay } from '@/lib/whatsapp';
 
 const LAST_WA_URL_KEY = 'origen-mates:last-wa-url';
 
@@ -30,7 +31,8 @@ function SuccessContent() {
         </h1>
         {order && (
           <p className="font-sans text-sm text-brand-brown/70 mb-2">
-            Número de pedido: <span className="font-semibold text-brand-brown">#{order}</span>
+            Número de pedido:{' '}
+            <span className="font-semibold text-brand-brown">#{formatOrderNumberDisplay(order)}</span>
           </p>
         )}
         <p className="font-sans text-[15px] text-brand-brown/70 mb-6">

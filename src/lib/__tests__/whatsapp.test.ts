@@ -3,6 +3,7 @@ import {
   buildWhatsAppOrderLink,
   buildWhatsAppOrderUrl,
   calculateTotals,
+  formatOrderNumberDisplay,
   formatWhatsAppOrderMessage,
   normalizeStorePhone,
   OrderPayload,
@@ -46,7 +47,7 @@ describe('Spec 03: WhatsApp order', () => {
 
   it('respeta la plantilla punto por punto', () => {
     const msg = formatWhatsAppOrderMessage(baseOrder);
-    expect(msg).toContain('Pedido: #33077 / WJW9-P07Y-ZSYM');
+    expect(msg).toContain('Pedido: #OM-33077 / WJW9-P07Y-ZSYM');
     expect(msg).toContain('Forma de pago: Transferencia');
     expect(msg).toContain('Código del cupón: ORIGEN10');
     expect(msg).toContain('Entrega: Envío a domicilio (Posadas, Misiones)');
@@ -64,11 +65,28 @@ describe('Spec 03: WhatsApp order', () => {
     const msg = formatWhatsAppOrderMessage(baseOrder);
     expect(msg).toContain('2x Mate Imperial Calabaza: $90.000\n\n1x Bombilla Alpaca: $18.500');
     expect(msg).not.toContain('Pago con:');
-    const cashMsg = formatWhatsAppOrderMessage({ ...baseOrder, paymentMethod: 'efectivo', payWithAmount: 20000 });
+    const cashMsg = formatWhatsAppOrderMessage({
+      ...baseOrder,
+      paymentMethod: 'efectivo',
+      paymentDiscount: 0,
+      payWithAmount: 20000,
+    });
+    expect(cashMsg).not.toContain('Descuento medio pago');
     expect(cashMsg).toContain('Forma de pago: Efectivo');
     expect(cashMsg).toContain('Pago con: $20.000');
     const cardMsg = formatWhatsAppOrderMessage({ ...baseOrder, paymentMethod: 'tarjeta', payWithAmount: 20000 });
     expect(cardMsg).not.toContain('Pago con:');
+  });
+
+  it('muestra el identificador OM- y agrega nota de revisión manual de stock', () => {
+    expect(formatOrderNumberDisplay('1001')).toBe('OM-1001');
+    expect(formatOrderNumberDisplay('OM-1001')).toBe('OM-1001');
+
+    const baseMsg = formatWhatsAppOrderMessage(baseOrder);
+    expect(baseMsg).not.toContain('verificación manual de stock en taller');
+
+    const reviewMsg = formatWhatsAppOrderMessage({ ...baseOrder, isUnderReview: true });
+    expect(reviewMsg).toContain('Nota: uno o más productos requieren verificación manual de stock en taller.');
   });
 
   it('buildWhatsAppOrderLink codifica el mensaje y sanitiza el teléfono', () => {

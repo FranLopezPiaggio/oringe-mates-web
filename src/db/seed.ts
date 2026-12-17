@@ -5,6 +5,15 @@ import { CATALOG_PRODUCTS } from '@/features/catalog/data/catalog';
 
 const CATEGORY_NAMES = ['Mates', 'Bombillas', 'Termos', 'Accesorios', 'Combos'];
 
+const CATEGORY_IMAGES: Record<string, string> = {
+  mates: '/mate.jpg',
+  bombillas: '/mate-campo.jpg',
+  termos: '/mate-montana.jpg',
+  accesorios: '/mate-termo.jpg',
+  combos: '/mate.jpg',
+  yerbas: '/mate-campo.jpg',
+};
+
 function slugify(value: string): string {
   return value
     .normalize('NFD')
@@ -14,14 +23,35 @@ function slugify(value: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+function parsePrice(value?: string): number | null {
+  if (!value) return null;
+  const digits = value.replace(/\D/g, '');
+  return digits ? Number(digits) : null;
+}
+
 async function seed() {
   const db = getDb();
 
   const categoryNames = [...new Set([...CATEGORY_NAMES, ...CATALOG_PRODUCTS.map((p) => p.category)])];
-  await db
-    .insert(categories)
-    .values(categoryNames.map((name, index) => ({ name, slug: slugify(name), sortOrder: index })))
-    .onConflictDoNothing({ target: categories.slug });
+  for (const [index, name] of categoryNames.entries()) {
+    const slug = slugify(name);
+    await db
+      .insert(categories)
+      .values({
+        name,
+        slug,
+        imageUrl: CATEGORY_IMAGES[slug] ?? null,
+        sortOrder: index,
+      })
+      .onConflictDoUpdate({
+        target: categories.slug,
+        set: {
+          name,
+          imageUrl: CATEGORY_IMAGES[slug] ?? null,
+          sortOrder: index,
+        },
+      });
+  }
 
   const savedCategories = await db.select().from(categories);
   const categoryBySlug = new Map(savedCategories.map((c) => [c.slug, c.id]));
@@ -37,13 +67,30 @@ async function seed() {
         slug,
         description: product.description,
         price: product.numericPrice,
-        badge: product.badge ?? null,
+        originalPrice: parsePrice(product.originalPrice),
+        badge: product.badge || null,
         isNew: product.isNew ?? false,
         isTrending: product.isTrending ?? false,
         isActive: true,
         imageUrl: product.imageSrc,
       })
-      .onConflictDoNothing({ target: products.id });
+      .onConflictDoUpdate({
+        target: products.id,
+        set: {
+          categoryId: categoryBySlug.get(slugify(product.category)) ?? null,
+          title: product.title,
+          slug,
+          description: product.description,
+          price: product.numericPrice,
+          originalPrice: parsePrice(product.originalPrice),
+          badge: product.badge || null,
+          isNew: product.isNew ?? false,
+          isTrending: product.isTrending ?? false,
+          isActive: true,
+          imageUrl: product.imageSrc,
+          updatedAt: new Date(),
+        },
+      });
 
     await db
       .insert(inventory)

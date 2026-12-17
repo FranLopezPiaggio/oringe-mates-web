@@ -28,6 +28,7 @@ export interface AdminOrderDetail {
   subtotal: number;
   shippingCost: number;
   total: number;
+  isUnderReview: boolean;
   reservationExpiresAt: Date | null;
   createdAt: Date;
   items: AdminOrderItem[];
@@ -39,6 +40,7 @@ export interface AdminOrderSummary {
   customerName: string;
   status: OrderStatus;
   total: number;
+  isUnderReview: boolean;
   createdAt: Date;
 }
 

@@ -21,6 +21,18 @@ export const productFormSchema = z.object({
     .transform((value) => (value ? value : null)),
   description: z.string().trim().default(''),
   price: z.coerce.number().int('El precio debe ser un número entero').min(0, 'Precio inválido'),
+  originalPrice: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((value) => {
+      if (value === null || value === undefined || value === '') return null;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.trunc(parsed) : Number.NaN;
+    })
+    .refine(
+      (value) => value === null || (Number.isInteger(value) && value >= 0),
+      'Precio original inválido',
+    ),
   badge: z
     .string()
     .trim()

@@ -53,7 +53,7 @@ export default async function ProductDetailPage({
           />
           {product.stock <= 0 && (
             <span className="absolute top-4 left-4 bg-brand-olive text-white px-3 py-1 font-sans text-[11px] uppercase tracking-wider">
-              Agotado
+              Stock a confirmar
             </span>
           )}
         </div>
@@ -77,7 +77,7 @@ export default async function ProductDetailPage({
           <p className="font-sans text-sm text-brand-brown/70">
             {product.stock > 0
               ? `Disponible${product.stock <= 3 ? ` (últimas ${product.stock} unidades)` : ''}: ${product.stock}`
-              : 'Sin stock por el momento. Escribinos por WhatsApp para consultar reposición.'}
+              : 'Sin stock disponible por el momento: podés finalizar tu pedido y confirmamos la disponibilidad manualmente en taller.'}
           </p>
 
           <ProductDetailActions
