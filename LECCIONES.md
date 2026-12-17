@@ -44,3 +44,8 @@
 - Qué pasó: los slugs viejos del blog se resolvieron con alias + `redirect()` en la página canónica, y el umbral de stock se movió a `app_settings` con fallback a env; la nueva tabla requirió RLS explícito en su migración porque `0002` solo cubrió las tablas existentes.
 - Porqué: renombrar slugs rompe enlaces compartidos, y una tabla nueva en Supabase sin RLS queda expuesta aunque las anteriores estén protegidas.
 - Regla nueva: todo cambio de slug de contenido deja alias/redirect y test; toda tabla nueva debe incluir `ENABLE ROW LEVEL SECURITY` + revoke de roles en su propia migración; los ajustes editables por admin viven en `app_settings` con fallback por env y validación de rango.
+
+## 2026-12-17 · Supabase API keys nuevas y pooler · lección
+- Qué pasó: el proyecto Supabase usa las API keys nuevas (`sb_publishable_...` y `sb_secret_...`) en lugar de `anon`/`service_role`, y la conexión directa `db.<ref>.supabase.co` es solo IPv6 (sin ruta en esta red). El host del shared pooler no se deriva de la región: el índice del cluster puede ser no obvio (`aws-2-us-east-1.pooler.supabase.com:6543` en este proyecto).
+- Por qué: `@supabase/ssr` acepta las keys nuevas pero el código leía los nombres legacy; además la connection string debe copiarse del diálogo Connect de Supabase y usar transaction pooler (6543) con `prepare: false` y `sslmode=require`.
+- Regla nueva: leer publishable/secret con fallback a anon/service_role para mantener compatibilidad; documentar y tomar `DATABASE_URL` del Connect → Transaction pooler, nunca asumir `aws-0` ni conexión directa en redes sin IPv6.
