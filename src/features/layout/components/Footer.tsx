@@ -59,9 +59,24 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#" className="font-body-sm text-on-surface-variant hover:text-primary transition-colors">
+                <a
+                  href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                >
                   Defensa del Consumidor
-                </Link>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/boton-de-arrepentimiento"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                >
+                  Botón de arrepentimiento
+                </a>
               </li>
             </ul>
           </div>
@@ -80,13 +95,13 @@ export default function Footer() {
             </p>
             <div className="pt-2 space-y-1 font-body-sm">
               <p>
-                <a href="tel:+541145678900" className="text-primary hover:underline">
-                  +54 (11) 4567-8900
+                <a href="tel:+5493765402968" className="text-primary hover:underline">
+                  +54 9 376 540-2968
                 </a>
               </p>
               <p>
-                <a href="mailto:hola@ateliermorelia.com" className="text-primary hover:underline">
-                  hola@ateliermorelia.com
+                <a href="mailto:hola@origenmates.com" className="text-primary hover:underline">
+                  hola@origenmates.com
                 </a>
               </p>
             </div>
@@ -103,13 +118,13 @@ export default function Footer() {
               Pago Seguro SSL
             </span>
             <div className="flex items-center gap-3 text-outline">
-              <span className="material-symbols-outlined text-xl" title="Tarjetas de crédito y débito">
+              <span className="text-xl" title="Tarjetas de crédito y débito">
                 <CreditCard/>
               </span>
-              <span className="material-symbols-outlined text-xl" title="Pagos bancarios">
+              <span className="text-xl" title="Pagos bancarios">
                 <Banknote/>
               </span>
-              <span className="material-symbols-outlined text-xl" title="Embalaje seguro y sustentable">
+              <span className="text-xl" title="Embalaje seguro y sustentable">
                 <Package/>
               </span>
             </div>

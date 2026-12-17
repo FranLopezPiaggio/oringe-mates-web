@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function OurEssence() {
   return (
-    <section className="w-full grid grid-cols-1 lg:grid-cols-2">
+    <section id="manifiesto" className="w-full grid grid-cols-1 lg:grid-cols-2">
       <div className="bg-brand-brown text-cream px-6 md:px-16 py-16 md:py-24 flex flex-col justify-center">
         <p className="font-sans text-xs font-semibold uppercase tracking-widest text-cream/70 mb-4">Nuestra esencia</p>
         <h2 className="font-serif text-[28px] md:text-[40px] leading-tight mb-6">Creemos en la pausa y en la materia noble</h2>

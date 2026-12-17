@@ -1,18 +1,25 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
+import { subscribeNewsletter } from '@/features/home/actions/subscribeNewsletter';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email) return;
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    setError(null);
+    const result = await subscribeNewsletter({ email });
     setIsLoading(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
     setIsSubmitted(true);
   };
 
@@ -47,6 +54,7 @@ export default function Newsletter() {
             </button>
           </form>
         )}
+        {error && <p role="alert" className="font-sans text-sm text-error mt-3">{error}</p>}
         <p className="font-sans text-[11px] text-brand-brown/50 mt-3">Respetamos tu tranquilidad. Solo dos cartas al mes.</p>
       </div>
     </section>

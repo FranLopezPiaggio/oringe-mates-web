@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Search, ChevronDown, User } from 'lucide-react';
+import { ChevronDown, User } from 'lucide-react';
+import HeaderSearch from '@/features/layout/components/HeaderSearch';
 import CartTrigger from '@/features/cart/components/CartTrigger';
 
 // Server Component
@@ -22,20 +23,7 @@ export default function Navbar() {
       <div className="max-w-[1380px] mx-auto px-margin md:px-margin-desktop h-14 flex items-center justify-between gap-4">
         {/* Izquierda: Búsqueda minimalista */}
         <div className="w-1/4 flex items-center">
-          <div className="relative w-full max-w-[240px] hidden sm:flex items-center">
-            <Search className="absolute left-0 text-brand-brown/40 pointer-events-none w-4 h-4" />
-            <input
-              className="w-full pl-7 pr-2 py-1 bg-transparent border-0 border-b border-border-warm font-body-sm text-brand-brown placeholder:text-brand-brown/40 focus:outline-none focus:border-brand-olive transition-colors duration-150"
-              placeholder="Buscar piezas, esencias..."
-              type="text"
-            />
-          </div>
-          <button
-            aria-label="Buscar"
-            className="sm:hidden p-1 text-brand-brown/70 hover:text-brand-brown transition-colors"
-          >
-            <Search className="w-5 h-5" />
-          </button>
+          <HeaderSearch />
         </div>
 
         {/* Centro: Navegación Principal */}
@@ -49,31 +37,31 @@ export default function Navbar() {
             <div className="absolute top-full left-0 hidden group-hover:flex flex-col bg-bg-warm border border-border-warm py-3 px-5 shadow-sm min-w-[180px] z-50">
               <Link
                 className="py-1.5 font-body-sm text-brand-brown/70 hover:text-brand-brown transition-colors"
-                href="#productos"
+                href="/catalogo?cat=mates"
               >
                 Mates
               </Link>
               <Link
                 className="py-1.5 font-body-sm text-brand-brown/70 hover:text-brand-brown transition-colors"
-                href="#productos"
+                href="/catalogo?cat=bombillas"
               >
                 Bombillas &amp; Accesorios
               </Link>
               <Link
                 className="py-1.5 font-body-sm text-brand-brown/70 hover:text-brand-brown transition-colors"
-                href="#productos"
+                href="/catalogo?cat=termos"
               >
                 Termos
               </Link>
               <Link
                 className="py-1.5 font-body-sm text-brand-brown/70 hover:text-brand-brown transition-colors"
-                href="#productos"
+                href="/catalogo?cat=accesorios"
               >
                 Bolsos, Materas &amp; Transporte
               </Link>
               <Link
                 className="py-1.5 font-body-sm text-brand-brown/70 hover:text-brand-brown transition-colors"
-                href="#productos"
+                href="/catalogo?cat=combos"
               >
                 Yerbas, Botanicos &amp; Blends
               </Link>
@@ -81,19 +69,19 @@ export default function Navbar() {
           </div>
           <Link
             className="text-brand-brown/70 hover:text-brand-brown transition-colors duration-150 font-sans text-xs font-semibold tracking-widest uppercase"
-            href="#blog"
+            href="/blog"
           >
             Blog
           </Link>
           <Link
             className="text-brand-brown/70 hover:text-brand-brown transition-colors duration-150 font-sans text-xs font-semibold tracking-widest uppercase"
-            href="#manifiesto"
+            href="/#manifiesto"
           >
             Nosotros
           </Link>
           <Link
             className="text-brand-brown/70 hover:text-brand-brown transition-colors duration-150 font-sans text-xs font-semibold tracking-widest uppercase"
-            href="#footer"
+            href="/#footer"
           >
             Contacto
           </Link>

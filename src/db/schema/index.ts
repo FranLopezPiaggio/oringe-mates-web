@@ -110,3 +110,9 @@ export const orderItems = pgTable('order_items', {
   quantity: integer('quantity').notNull(),
   variantDetails: jsonb('variant_details'),
 });
+
+export const newsletterSubscribers = pgTable('newsletter_subscribers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

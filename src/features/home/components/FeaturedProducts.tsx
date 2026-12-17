@@ -45,7 +45,7 @@ const FEATURED_MATE_PRODUCTS: Product[] = [
     description: 'Alpaca con filtro desmontable tipo cuchara.',
     price: '$18.000',
     numericPrice: 18000,
-    imageSrc: '/mate-campo1.jpg',
+    imageSrc: '/mate-campo.jpg',
     imageAlt: 'Bombilla pico de loro de alpaca',
   },
   {

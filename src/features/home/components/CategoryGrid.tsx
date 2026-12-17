@@ -13,7 +13,7 @@ const DEFAULT_CATEGORIES: Category[] = [
   { slug: 'mates', title: 'Mates', imageSrc: '/mate.jpg', imageAlt: 'Mate de calabaza con virola labrada en primer plano', href: '/catalogo?cat=mates' },
   { slug: 'bombillas', title: 'Bombillas', imageSrc: '/mate-campo.jpg', imageAlt: 'Bombilla de alpaca pico de loro en detalle', href: '/catalogo?cat=bombillas' },
   { slug: 'termos', title: 'Termos', imageSrc: '/mate-montana.jpg', imageAlt: 'Termo clásico con manija en exteriores', href: '/catalogo?cat=termos' },
-  { slug: 'accesorios', title: 'Accesorios', imageSrc: '/mate-campo1.jpg', imageAlt: 'Matera de cuero y yerbera artesanal', href: '/catalogo?cat=accesorios' },
+  { slug: 'accesorios', title: 'Accesorios', imageSrc: '/mate-termo.jpg', imageAlt: 'Matera de cuero y yerbera artesanal', href: '/catalogo?cat=accesorios' },
 ];
 
 export default function CategoryGrid({ categories = DEFAULT_CATEGORIES }: { categories?: Category[] }) {

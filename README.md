@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Origen Mates — E-Commerce + Backoffice
 
-## Getting Started
+Tienda online y backoffice para Origen Mates (Next.js 15/16 App Router, TypeScript, Tailwind CSS v4, Zustand, Drizzle ORM + Supabase Postgres).
 
-First, run the development server:
+El checkout es asíncrono híbrido: el cliente arma el carrito, completa sus datos en `/checkout`, la orden se registra en estado `PENDING_CONFIRMATION` con reserva optimista de stock y se abre WhatsApp con el mensaje formateado para confirmar stock, envío y cobro manual.
+
+## Requisitos
+
+- Node.js 20+
+- Un proyecto de Supabase (Postgres + Auth)
+- Cuenta de Cloudinary (opcional, para subir imágenes de productos desde el backoffice)
+
+## Puesta en marcha
 
 ```bash
+npm install
+cp .env.example .env
+# Completá las variables en .env
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Variables de entorno
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Obligatoria | Uso |
+| --- | --- | --- |
+| `DATABASE_URL` | Sí | Connection string Postgres de Supabase (pooler/session). |
+| `NEXT_PUBLIC_SUPABASE_URL` | Sí | URL del proyecto Supabase (Auth). |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sí | Anon key pública de Supabase. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Sí (admin) | Chequeo de rol en middleware y script de admin. Solo server-side. |
+| `NEXT_PUBLIC_WHATSAPP_PHONE` | Sí | Número de la tienda solo dígitos, con país (ej: `5493765402968`). |
+| `CLOUDINARY_CLOUD_NAME` | Opcional | Subida firmada de imágenes desde admin. |
+| `CLOUDINARY_API_KEY` | Opcional | ídem. |
+| `CLOUDINARY_API_SECRET` | Opcional | ídem. |
+| `LOW_STOCK_THRESHOLD` | Opcional | Umbral de alerta de stock bajo (default `3`). |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Script | Descripción |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo (Turbopack). |
+| `npm run build` / `npm start` | Build y ejecución de producción. |
+| `npm run lint` | ESLint. |
+| `npm test` | Vitest (unitarios). |
+| `npm run db:generate` | Genera migraciones SQL desde `src/db/schema`. |
+| `npm run db:migrate` | Aplica migraciones a `DATABASE_URL`. |
+| `npm run db:seed` | Carga categorías, productos e inventario inicial. |
+| `npm run db:make-admin -- <email> <password>` | Crea (o reutiliza) un usuario de Supabase Auth y lo marca `admin` en `profiles`. |
 
-To learn more about Next.js, take a look at the following resources:
+## Acceso al backoffice
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Corré `npm run db:make-admin -- admin@tudominio.com "contraseña-segura"`.
+2. Ingresá en `/login` con esas credenciales.
+3. El middleware valida sesión + `profiles.role === 'admin'` para todo `/admin/*`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Rutas principales
 
-## Deploy on Vercel
+### Storefront
+- `/` — Home editorial (productos y categorías desde la DB).
+- `/catalogo` — Catálogo con búsqueda (`?q=`), filtro por categoría (`?cat=`), precio y orden.
+- `/producto/[slug]` — Detalle de producto con selección de cantidad.
+- `/checkout` — Formulario de contacto/entrega/pago y resumen; crea la orden y redirige a WhatsApp.
+- `/checkout/success?order=...` — Confirmación con número de pedido y link de respaldo a WhatsApp.
+- `/blog`, `/blog/[slug]` — Contenido editorial.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Backoffice (`/admin`)
+- `/admin` — KPIs: facturación (solo `CONFIRMED`/`SHIPPED`), ticket promedio, últimos 30 días, pendientes de cobro/envío, top 10 productos y alertas de stock.
+- `/admin/pedidos` — Listado con filtro por estado.
+- `/admin/pedidos/[id]` — Detalle y transición de estados:
+  - `PENDING_CONFIRMATION → CONFIRMED`: descuenta stock físico y reservado (empieza a sumar a KPIs).
+  - `PENDING_CONFIRMATION → CANCELLED`: libera reserva.
+  - `CONFIRMED → SHIPPED`: despachado (sin cambio de stock).
+  - `CONFIRMED → CANCELLED`: repone stock físico.
+- `/admin/productos`, `/admin/productos/nuevo`, `/admin/productos/[id]` — CRUD de productos, precios, stock, SKU, categoría, flags y subida de imagen firmada a Cloudinary.
+- `/admin/categorias` — CRUD de categorías.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Flujo de checkout
+
+1. `CartDrawer` (Zustand, persistido en `localStorage`) → "Ir al checkout".
+2. `/checkout` valida con Zod en cliente y servidor, muestra el desglose en vivo.
+3. Server Action `createOrder` (`src/features/checkout/actions/createOrder.ts`):
+   - relee precios y stock de la DB (ignora precios del cliente),
+   - calcula cupón (`ORIGEN10` = 10%), 15% OFF por transferencia y envío ($5.000 / gratis desde $80.000 neto o retiro en local),
+   - inserta orden + items y reserva stock en una transacción,
+   - genera `order_number` secuencial desde 1001 y `order_hash`.
+4. El cliente abre WhatsApp con la plantilla estricta, vacía el carrito y navega a `/checkout/success`.
+
+## Base de datos
+
+Esquema en `src/db/schema/index.ts`, migraciones en `drizzle/`:
+
+- `profiles` (`role`: `admin | customer`)
+- `categories`
+- `products`
+- `inventory` (`stock`, `reserved_stock`)
+- `orders` (`status`: `PENDING_CONFIRMATION | CONFIRMED | SHIPPED | CANCELLED`; `reservation_expires_at`; totales y datos de cliente/entrega/pago)
+- `order_items` (snapshot de título, precio unitario, cantidad y variantes)
+- `newsletter_subscribers`
+
+## Estructura
+
+```text
+src/
+├── app/
+│   ├── (store)/          # Storefront + checkout
+│   ├── (admin)/          # /login y /admin/*
+│   ├── globals.css       # Tokens Tailwind v4
+│   └── layout.tsx
+├── db/                   # Cliente Drizzle, schema, seed, makeAdmin
+├── features/
+│   ├── admin/            # Auth, backoffice, catálogo, pedidos
+│   ├── blog/
+│   ├── cart/             # useCartStore (Zustand), CartDrawer
+│   ├── catalog/          # StorefrontRepository, ProductCard, CatalogView
+│   ├── checkout/         # Dominio de totales, schemas, Server Action, CheckoutForm
+│   ├── home/
+│   └── layout/
+├── lib/
+│   ├── cloudinary/       # Firma de subida
+│   ├── messaging/        # Estrategia de mensajes para consultas
+│   ├── supabase/         # Clientes browser/server (@supabase/ssr)
+│   ├── env.ts
+│   ├── whatsapp.ts       # Plantilla estricta + URL wa.me
+│   └── middleware.ts (src/middleware.ts)
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+Cubre: cálculo de totales/descuentos/envío, plantilla de WhatsApp y encoding, hidratación del carrito, servicio de creación de orden (precios desde DB, cupón, stock, validaciones), máquina de estados de pedidos/efectos de stock, schemas de admin, alertas de stock y fallback del storefront.

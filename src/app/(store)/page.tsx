@@ -8,18 +8,34 @@ import BlogStories from '@/features/home/components/BlogStories';
 import FavoriteProducts from '@/features/home/components/FavoriteProducts';
 import TestimonialsSection from '@/features/home/components/TestimonialsSection';
 import Newsletter from '@/features/home/components/Newsletter';
+import {
+  getStorefrontCategories,
+  getStorefrontProducts,
+} from '@/features/catalog/services/storefrontRepository';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const [products, categories] = await Promise.all([
+    getStorefrontProducts(),
+    getStorefrontCategories(),
+  ]);
+
+  const comboOrTrending = products.filter(
+    (product) => product.category === 'Combos' || product.isTrending,
+  );
+  const favorites = (comboOrTrending.length > 0 ? comboOrTrending : products).slice(0, 4);
+
   return (
     <main className="min-h-screen bg-bg-warm">
       <HeroSlider />
       <ValueProps />
       <BrandManifesto />
-      <CategoryGrid />
-      <FeaturedProducts />
+      <CategoryGrid categories={categories} />
+      <FeaturedProducts products={products} />
       <OurEssence />
       <BlogStories />
-      <FavoriteProducts />
+      <FavoriteProducts products={favorites} />
       <TestimonialsSection />
       <Newsletter />
     </main>
