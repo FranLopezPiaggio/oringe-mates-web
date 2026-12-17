@@ -18,7 +18,7 @@ export default function WhatsAppFloatingButton({
 }: WhatsAppFloatingButtonProps) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const url = createMessageUrl(intent as any, data as any);
+    const url = createMessageUrl(intent, data);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

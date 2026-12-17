@@ -7,7 +7,7 @@ export class WhatsAppStrategy implements MessagingStrategy {
 
   constructor(phone?: string) {
     // Tomamos la variable de entorno o un default de fallback
-    this.phone = phone || process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '5493765402968';
+    this.phone = (phone || process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '5493765402968').replace(/\D/g, '');
   }
 
   buildUrl<K extends MessagingIntent>(intent: K, data: MessagingPayloadMap[K]): string {

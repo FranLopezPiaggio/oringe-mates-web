@@ -7,7 +7,7 @@ export interface CheckoutCustomerData {
   direccion: string;
 }
 
-const whatsappNumber = process.env.WHATSAPP_NUMBER 
+const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '5493765402968';
 
 export function buildWhatsAppOrderUrl({
   customer,

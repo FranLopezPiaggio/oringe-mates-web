@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import ProductCard from '@/features/catalog/components/ProductCard';
-import { CATALOG_PRODUCTS, CatalogProduct } from '@/features/catalog/data/catalog';
+import { CATALOG_PRODUCTS } from '@/features/catalog/data/catalog';
 import { SlidersHorizontal, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 const CATEGORIES = ['Todas', 'Mates', 'Bombillas', 'Accesorios', 'Yerbas'];
@@ -17,7 +17,7 @@ export default function CatalogView() {
 
   // Filtrado y ordenamiento de productos
   const filteredProducts = useMemo(() => {
-    let result = CATALOG_PRODUCTS.filter((prod) => {
+    const result = CATALOG_PRODUCTS.filter((prod) => {
       const matchCategory =
         selectedCategory === 'Todas' || prod.category === selectedCategory;
       const matchPrice = prod.numericPrice <= maxPrice;
